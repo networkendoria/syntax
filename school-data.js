@@ -35,4 +35,9 @@ sorular:[{soru:"a = 30 iken aşağıdaki kod ne yazdırır?",kod:"a = 30\nif a >
 {baslik:"Etkili iletişim",icerik:"İletişimin başarılı olması için göndericinin aktarmak istediği anlam ile alıcının anladığı anlamın büyük ölçüde örtüşmesi gerekir."},
 {baslik:"İletişim ilkeleri",icerik:"PDF'de etkili iletişim ilkeleri açıklık, doğruluk, saygı ve empati başlıkları altında ele alınır. Açıklık net ve anlaşılır ifade; doğruluk gerçeklere dayalı ve güvenilir bilgi paylaşımıdır."}],
 sorular:[{soru:"PDF'de etkili iletişim ilkeleri arasında hangisi yer alır?",secenekler:["Açıklık","Hızlı konuşma","Sessiz kalma"],dogru:0,aciklama:"Notta açıklık, doğruluk, saygı ve empati başlıkları verilir."}]}
+,
+{id:"cevre",ders:"Çevre Bilgi Yarışması",baslik:"Tabiat ve Yaşanabilir Çevre",seviye:"Lise",sure:"Duyuru özeti",kaynaklar:["document (6).pdf"],konular:[
+{baslik:"Duyuruda belirtilen konu alanları",icerik:"PDF, ortaöğretim öğrencilerine yönelik Tabiat ve Yaşanabilir Çevre Bilgi Yarışması duyurusudur. Yazıda farkındalığın artırılması hedeflenen başlıklar iklim değişikliği, sürdürülebilir yaşam, biyoçeşitlilik, enerji, su, atık yönetimi ve iklim politikaları olarak sıralanır."},
+{baslik:"Kaynak kapsamı",icerik:"Bu PDF resmî duyuru yazısıdır, ayrıntılı konu anlatımı değildir. Yazıda ekler arasında bir yarışma kılavuzuna atıf yapılır; ancak kılavuzun kendisi gönderilen ZIP içinde bulunmuyor. Bu nedenle burada yalnızca duyuruda açıkça yazan konu başlıkları listelenmiştir."}
+],sorular:[]}
 ];
