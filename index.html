@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <div class="app-shell">
@@ -146,21 +146,20 @@
       </section>
 
       <section class="page" id="practicePage">
-        <div class="page-intro"><div class="eyebrow">KENDİNİ DENE</div><h1>Pratik <span class="gradient-text">alanı.</span></h1><p class="muted">Küçük kod parçalarıyla öğrendiklerini pekiştir.</p></div>
-        <div class="practice-layout">
-          <div class="editor-card">
-            <div class="editor-top"><div><span class="editor-dot"></span><strong>main.py</strong></div><span>PYTHON 3</span></div>
-            <textarea id="codeEditor" spellcheck="false" aria-label="Python kod editörü"># İlk kodunu yaz!
+        <div class="page-intro"><div class="eyebrow">PYTHON GELİŞTİRME ORTAMI</div><h1>Python <span class="gradient-text">Laboratuvarı.</span></h1><p class="muted">Kodunu yaz, çalıştır, çıktıyı ve hataları konsoldan takip et.</p></div>
+        <div class="ide-toolbar"><div class="ide-file"><span class="editor-dot"></span><strong>main.py</strong><small>Python 3 · Pyodide</small></div><div class="ide-actions"><button class="ide-quiet" id="clearConsole">Konsolu temizle</button><button class="ide-quiet" id="resetCode">Sıfırla</button><button class="run-button" id="runCode">▶ Çalıştır <kbd>Ctrl ↵</kbd></button></div></div>
+        <div class="ide-layout">
+          <section class="ide-editor-panel"><div class="ide-panel-heading"><span>⌨ &nbsp; EDITOR</span><span id="pythonStatus">● Python motoru bekliyor</span></div><textarea id="codeEditor" spellcheck="false" aria-label="Python kod editörü"># İlk Python programın
 isim = "Dünya"
-print("Merhaba, " + isim)</textarea>
-            <div class="editor-footer"><span id="pythonStatus">● Python motoru hazır değil</span><button class="run-button" id="runCode">▶ Python ile çalıştır</button></div>
-            <div class="output-area"><div class="output-title">ÇIKTI <span>⌄</span></div><pre id="codeOutput">Kodunu çalıştırdığında sonuç burada görünecek.</pre></div>
-          </div>
-          <div class="practice-tip"><span class="eyebrow">GÖREV</span><h3>İlk programını çalıştır</h3><p>Yukarıdaki kodu incele. İsmi değiştirerek çıktının nasıl değiştiğini gör.</p><div class="tip-example"><span>İPUCU</span><code>print("Merhaba!")</code></div><button class="secondary-button full" id="resetCode">Kodu sıfırla</button></div>
-        </div>
-        <p class="practice-disclaimer">Gerçek Python, tarayıcında Pyodide (WebAssembly) ile çalışır. İlk açılışta Python motoru internetten yüklenir; yükleme tamamlanana kadar bekle.</p>
-      </section>
+print("Merhaba, " + isim)
 
+# Biraz değiştirip tekrar çalıştır!</textarea><div class="ide-editor-footer"><span>UTF-8</span><span>Python 3</span><span id="editorCursor">Satır 1</span></div></section>
+          <section class="ide-console-panel"><div class="ide-panel-heading"><span>▸ &nbsp; KONSOL</span><div><span class="console-live-dot"></span><span id="consoleState">Hazır</span></div></div><div class="console-output" id="codeOutput" role="log" aria-live="polite"><div class="console-welcome">SYNTAX Python Console
+Python kodunu çalıştırdığında çıktı burada görünecek.
+İpucu: Ctrl + Enter ile çalıştırabilirsin.</div></div><div class="console-input-row"><span>›</span><input id="consoleInput" type="text" placeholder="input() için değer gir" autocomplete="off"><button id="sendConsoleInput" type="button">Gönder</button></div></section>
+        </div>
+        <div class="ide-note"><span>ⓘ</span><p>Python, Pyodide ile tarayıcı içinde çalışır. İlk çalıştırmada motor indirilir. Standart Python sözdizimi ve pek çok yerleşik modül desteklenir; işletim sistemi erişimi ve bazı yerel paketler desteklenmeyebilir.</p></div>
+      </section>
       <section class="page" id="studyPage">
 <div class="page-intro"><div class="eyebrow">SINIRSIZ TEKRAR</div><h1>Serbest <span class="gradient-text">çalışma.</span></h1><p class="muted">Enerji sınırı yok. İstediğin kadar konu tekrarla, kendini test et ve öğrendiklerini pekiştir.</p></div>
 <div class="study-banner"><div><span class="eyebrow">KENDİ TEMPO'NDA</span><h2>Bugün ne kadar çalışmak istersen o kadar.</h2><p>Burada bekleme süresi veya enerji sistemi yok. Yanlış cevap verirsen tekrar deneyebilirsin.</p></div><span class="study-infinity">∞</span></div>
@@ -180,6 +179,6 @@ print("Merhaba, " + isim)</textarea>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="school-data.js?v=1"></script>\n  <script src="app.js?v=5"></script>
+  <script src="school-data.js?v=1"></script>\n  <script src="app.js?v=6"></script>
 </body>
 </html>
