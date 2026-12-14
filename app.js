@@ -1,0 +1,453 @@
+// SYNTAX - küçük adımlarla yazılım öğrenme platformu
+
+const dersler = [
+  {
+    baslik: "Python ile tanış",
+    sure: "3 dakika",
+    aciklama: "Python, okunması kolay ve birçok alanda kullanılan bir programlama dilidir.",
+    konu: "Python kodları genellikle soldan sağa okunur. Bir programı çalıştırdığında bilgisayar yazdığın komutları sırayla yerine getirir.",
+    ornek: 'print("Merhaba Dünya")',
+    soru: "Python'da ekrana yazı yazdırmak için hangi komut kullanılır?",
+    secenekler: ["show('Merhaba')", 'print("Merhaba")', "write('Merhaba')"],
+    dogru: 1,
+    aciklamaCevap: "print() komutu, verdiğin değeri ekrana yazdırır."
+  },
+  {
+    baslik: "Print komutu",
+    sure: "4 dakika",
+    aciklama: "print() komutuyla metinleri ve değerleri ekrana yazdırabilirsin.",
+    konu: 'Metin yazdırırken tırnak işareti kullanılır. Örneğin print("Selam") komutu ekrana Selam yazar. Parantezler de komutun bir parçasıdır.',
+    ornek: 'print("Bugün kod yazıyorum!")',
+    soru: 'Aşağıdaki kod ekrana ne yazdırır? print("Python")',
+    secenekler: ["JavaScript", "Python", "Ekrana hiçbir şey yazmaz"],
+    dogru: 1,
+    aciklamaCevap: "print() parantezinin içindeki metin ekrana yazdırılır."
+  },
+  {
+    baslik: "Değişkenler",
+    sure: "5 dakika",
+    aciklama: "Değişkenler, bilgileri daha sonra kullanabilmek için saklamanı sağlar.",
+    konu: 'Bir değişkene isim verip değer atayabilirsin. Örneğin isim = "Ada" yazarsan isim değişkeninde Ada metni saklanır. Değişken adları anlaşılır olmalıdır.',
+    ornek: 'isim = "Ada"\nprint(isim)',
+    soru: 'isim = "Ece" kodundan sonra print(isim) ne yazdırır?',
+    secenekler: ["isim", "Ece", "print(isim)"],
+    dogru: 1,
+    aciklamaCevap: "isim değişkeninin içinde Ece metni saklanır. print(isim) bu değeri gösterir."
+  },
+  {
+    baslik: "Sayılar ve işlemler",
+    sure: "4 dakika",
+    aciklama: "Python ile sayılar üzerinde matematiksel işlemler yapabilirsin.",
+    konu: "Toplama için +, çıkarma için -, çarpma için * ve bölme için / kullanılır. İşlem sonucunu bir değişkende de saklayabilirsin.",
+    ornek: "toplam = 8 + 4\nprint(toplam)",
+    soru: "print(6 + 3) komutu hangi sonucu verir?",
+    secenekler: ["63", "9", "18"],
+    dogru: 1,
+    aciklamaCevap: "6 ile 3 toplanır ve sonuç 9 olur."
+  },
+  {
+    baslik: "Metinleri birleştirme",
+    sure: "4 dakika",
+    aciklama: "Metinleri + işaretiyle birleştirerek yeni bir metin oluşturabilirsin.",
+    konu: 'İki metni birleştirmek için + kullanılır. Boşluk da bir karakterdir. "Merhaba " metninin sonunda boşluk olduğu için sonraki kelime bitişik görünmez.',
+    ornek: 'ad = "Ada"\nprint("Merhaba " + ad)',
+    soru: '"Kod" + "lama" ifadesinin sonucu nedir?',
+    secenekler: ["Kod lama", "Kodlama", "Kod + lama"],
+    dogru: 1,
+    aciklamaCevap: 'İki metin araya boşluk eklenmeden birleştirilir: "Kodlama".'
+  },
+  {
+    baslik: "Kullanıcıdan bilgi alma",
+    sure: "5 dakika",
+    aciklama: "input() komutu, program çalışırken kullanıcıdan bilgi almanı sağlar.",
+    konu: "input() komutu ekranda bir soru gösterebilir ve kullanıcının yazdığı metni alır. Gelen cevabı bir değişkende saklayabilirsin.",
+    ornek: 'isim = input("Adın ne? ")\nprint(isim)',
+    soru: "Kullanıcıdan klavyeyle bilgi almak için hangi komut kullanılır?",
+    secenekler: ["input()", "print()", "answer()"],
+    dogru: 0,
+    aciklamaCevap: "input() kullanıcıdan bir giriş alır ve bu değeri geri döndürür."
+  },
+  {
+    baslik: "Koşullar",
+    sure: "5 dakika",
+    aciklama: "if ve else komutları, bir koşula göre farklı kodlar çalıştırmanı sağlar.",
+    konu: "if bir koşulu kontrol eder. Koşul doğruysa altındaki girintili kod çalışır. İstersen koşul doğru değilken çalışacak kodu else ile yazabilirsin.",
+    ornek: 'yas = 18\nif yas >= 18:\n    print("Yetişkin")\nelse:\n    print("Genç")',
+    soru: "Python'da koşul kontrolü için hangi kelime kullanılır?",
+    secenekler: ["when", "if", "check"],
+    dogru: 1,
+    aciklamaCevap: "if, verilen koşulun doğru olup olmadığını kontrol eder."
+  },
+  {
+    baslik: "İlk mini projen",
+    sure: "5 dakika",
+    aciklama: "Şimdi öğrendiklerini bir araya getirerek küçük bir programı tamamlayalım.",
+    konu: "Bir programda değişkenleri, print() komutunu ve metinleri birlikte kullanabilirsin. Kodunu küçük parçalara ayırmak hata bulmayı kolaylaştırır.",
+    ornek: 'oyun = "SYNTAX"\nmesaj = "Hoş geldin " + oyun\nprint(mesaj)',
+    soru: "Bir değişkenin içindeki mesajı ekrana yazdırmak için hangisi doğrudur?",
+    secenekler: ["print(mesaj)", "show mesaj", "mesaj = print"],
+    dogru: 0,
+    aciklamaCevap: "print(mesaj), mesaj değişkeninde saklanan değeri ekrana yazdırır. İlk Python bölümünü tamamladın!"
+  }
+];
+
+const varsayilanDurum = {
+  xp: 0,
+  tamamlananlar: [],
+  sonAktivite: "",
+  seri: 0
+};
+
+let durum = yukleDurum();
+let aktifDers = 0;
+let secilenCevap = null;
+let cevapKontrolEdildi = false;
+let toastZamanlayici;
+
+// Daha önce kaydedilmiş ilerlemeyi yükle.
+function yukleDurum() {
+  try {
+    const kayit = JSON.parse(localStorage.getItem("syntax-progress"));
+    return { ...varsayilanDurum, ...(kayit || {}) };
+  } catch (hata) {
+    return { ...varsayilanDurum };
+  }
+}
+
+// İlerleme değiştiğinde tarayıcıya kaydet.
+function kaydetDurum() {
+  localStorage.setItem("syntax-progress", JSON.stringify(durum));
+}
+
+function bugun() {
+  const tarih = new Date();
+  const yil = tarih.getFullYear();
+  const ay = String(tarih.getMonth() + 1).padStart(2, "0");
+  const gun = String(tarih.getDate()).padStart(2, "0");
+  return yil + "-" + ay + "-" + gun;
+}
+
+function gunFarki(eskiTarih, yeniTarih) {
+  const ilk = new Date(eskiTarih + "T00:00:00");
+  const ikinci = new Date(yeniTarih + "T00:00:00");
+  return Math.round((ikinci - ilk) / 86400000);
+}
+
+// Günlük seriyi, kullanıcı bir ders tamamladığında güncelle.
+function aktiviteyiKaydet() {
+  const bugunTarih = bugun();
+
+  if (durum.sonAktivite !== bugunTarih) {
+    if (durum.sonAktivite && gunFarki(durum.sonAktivite, bugunTarih) === 1) {
+      durum.seri += 1;
+    } else {
+      durum.seri = 1;
+    }
+
+    durum.sonAktivite = bugunTarih;
+  }
+}
+
+function tamamlandiMi(index) {
+  return durum.tamamlananlar.includes(index);
+}
+
+function ilerlemeYuzdesi() {
+  return Math.round((durum.tamamlananlar.length / dersler.length) * 100);
+}
+
+function toastGoster(mesaj) {
+  const toast = document.getElementById("toast");
+  toast.textContent = mesaj;
+  toast.classList.add("show");
+  clearTimeout(toastZamanlayici);
+  toastZamanlayici = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+function sayfaAc(sayfa) {
+  document.querySelectorAll(".page").forEach((alan) => alan.classList.remove("active"));
+  const hedef = document.getElementById(sayfa + "Page");
+
+  if (hedef) {
+    hedef.classList.add("active");
+  }
+
+  document.querySelectorAll(".nav-link").forEach((buton) => {
+    buton.classList.toggle("active", buton.dataset.page === sayfa);
+  });
+
+  const isimler = {
+    home: "Genel Bakış",
+    learn: "Öğrenme Yolu",
+    lesson: "Ders",
+    practice: "Pratik Alanı",
+    achievements: "Başarılar"
+  };
+
+  document.getElementById("pageName").textContent = isimler[sayfa] || "SYNTAX";
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function arayuzuGuncelle() {
+  const tamamlanan = durum.tamamlananlar.length;
+  const yuzde = ilerlemeYuzdesi();
+
+  document.getElementById("xpCount").textContent = durum.xp + " XP";
+  document.getElementById("streakCount").textContent = durum.seri;
+  document.getElementById("statXp").innerHTML = durum.xp + " <small>XP</small>";
+  document.getElementById("statLessons").innerHTML = tamamlanan + " <small>/ " + dersler.length + "</small>";
+  document.getElementById("statStreak").innerHTML = durum.seri + " <small>gün</small>";
+  document.getElementById("courseProgress").style.width = yuzde + "%";
+  document.getElementById("courseProgressText").textContent = tamamlanan + " / " + dersler.length + " ders tamamlandı";
+  document.getElementById("goalProgress").style.width = (tamamlanan > 0 ? 100 : 0) + "%";
+  document.getElementById("goalText").textContent = (tamamlanan > 0 ? 1 : 0) + " / 1";
+  document.getElementById("achievementXp").textContent = durum.xp + " XP";
+  document.getElementById("todayDate").textContent = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" }).format(new Date()).toLocaleUpperCase("tr-TR");
+
+  rozetleriGuncelle();
+}
+
+function ogrenmeYolunuCiz() {
+  const alan = document.getElementById("lessonPath");
+  alan.innerHTML = "";
+
+  dersler.forEach((ders, index) => {
+    const tamam = tamamlandiMi(index);
+    const kilitli = index > 0 && !tamamlandiMi(index - 1);
+    const siradaki = !kilitli && !tamam;
+
+    const buton = document.createElement("button");
+    buton.className = "path-lesson" + (tamam ? " done" : "") + (siradaki ? " current" : "");
+    buton.disabled = kilitli;
+    buton.innerHTML = `
+      <span class="path-node"></span>
+      <span class="lesson-number">${tamam ? "✓" : String(index + 1).padStart(2, "0")}</span>
+      <span class="path-lesson-copy">
+        <strong>${ders.baslik}</strong>
+        <small>Python temelleri · ${ders.sure}</small>
+      </span>
+      <span class="path-status">${tamam ? "Tamamlandı" : kilitli ? "Kilitli" : "Başla →"}</span>
+    `;
+
+    buton.addEventListener("click", () => dersAc(index));
+    alan.appendChild(buton);
+  });
+}
+
+function dersAc(index) {
+  if (index > 0 && !tamamlandiMi(index - 1)) {
+    toastGoster("Önce önceki dersi tamamla.");
+    return;
+  }
+
+  aktifDers = index;
+  secilenCevap = null;
+  cevapKontrolEdildi = false;
+
+  const ders = dersler[index];
+  document.getElementById("lessonCounter").textContent = "DERS " + String(index + 1).padStart(2, "0") + " / " + String(dersler.length).padStart(2, "0");
+  document.getElementById("lessonProgressBar").style.width = ((index / dersler.length) * 100) + "%";
+  document.getElementById("lessonCategory").textContent = "PYTHON TEMELLERİ · " + ders.sure.toLocaleUpperCase("tr-TR");
+  document.getElementById("lessonTitle").textContent = ders.baslik;
+  document.getElementById("lessonDescription").textContent = ders.aciklama;
+
+  const aciklama = document.getElementById("lessonExplanation");
+  aciklama.textContent = ders.konu;
+
+  const kod = document.createElement("pre");
+  kod.textContent = ders.ornek;
+  aciklama.appendChild(kod);
+
+  document.getElementById("questionText").textContent = ders.soru;
+  document.getElementById("answerFeedback").textContent = "";
+  document.getElementById("answerFeedback").className = "answer-feedback";
+  document.getElementById("checkAnswer").classList.remove("hidden");
+  document.getElementById("nextLesson").classList.add("hidden");
+
+  const secenekAlan = document.getElementById("questionOptions");
+  secenekAlan.innerHTML = "";
+
+  ders.secenekler.forEach((secenek, indexSecenek) => {
+    const secenekButonu = document.createElement("button");
+    secenekButonu.className = "answer-option";
+    secenekButonu.textContent = String.fromCharCode(65 + indexSecenek) + "   " + secenek;
+    secenekButonu.addEventListener("click", () => {
+      if (cevapKontrolEdildi) return;
+      secilenCevap = indexSecenek;
+      secenekAlan.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
+      secenekButonu.classList.add("selected");
+    });
+    secenekAlan.appendChild(secenekButonu);
+  });
+
+  sayfaAc("lesson");
+}
+
+function cevabiKontrolEt() {
+  if (secilenCevap === null) {
+    toastGoster("Önce bir cevap seç.");
+    return;
+  }
+
+  cevapKontrolEdildi = true;
+  const ders = dersler[aktifDers];
+  const secenekler = document.querySelectorAll(".answer-option");
+  const dogruMu = secilenCevap === ders.dogru;
+  const geriBildirim = document.getElementById("answerFeedback");
+
+  secenekler[ders.dogru].classList.add("correct");
+  if (!dogruMu) {
+    secenekler[secilenCevap].classList.add("wrong");
+  }
+
+  if (dogruMu) {
+    geriBildirim.textContent = "Harika! " + ders.aciklamaCevap;
+    geriBildirim.className = "answer-feedback good";
+
+    if (!tamamlandiMi(aktifDers)) {
+      durum.tamamlananlar.push(aktifDers);
+      durum.xp += 20;
+      aktiviteyiKaydet();
+      kaydetDurum();
+      arayuzuGuncelle();
+      ogrenmeYolunuCiz();
+    }
+  } else {
+    geriBildirim.textContent = "Bu cevap doğru değil. " + ders.aciklamaCevap;
+    geriBildirim.className = "answer-feedback bad";
+  }
+
+  document.getElementById("checkAnswer").classList.add("hidden");
+  document.getElementById("nextLesson").classList.remove("hidden");
+  document.getElementById("nextLesson").textContent = aktifDers === dersler.length - 1 ? "Öğrenme yolunu bitir ✓" : "Sonraki derse geç →";
+}
+
+function sonrakiDerseGit() {
+  if (aktifDers < dersler.length - 1) {
+    if (!tamamlandiMi(aktifDers)) {
+      toastGoster("Devam etmek için doğru cevabı bul.");
+      return;
+    }
+    dersAc(aktifDers + 1);
+  } else {
+    if (tamamlandiMi(aktifDers)) {
+      sayfaAc("achievements");
+      toastGoster("Python başlangıç bölümünü tamamladın!");
+    } else {
+      toastGoster("Önce bu dersin sorusunu tamamla.");
+    }
+  }
+}
+
+function rozetleriGuncelle() {
+  const rozetler = [
+    { simge: "✦", ad: "İlk adım", bilgi: "İlk dersini tamamla", kosul: durum.tamamlananlar.length >= 1 },
+    { simge: "⌘", ad: "Kod yolcusu", bilgi: "3 dersi tamamla", kosul: durum.tamamlananlar.length >= 3 },
+    { simge: "⚡", ad: "İstikrarlı", bilgi: "5 dersi tamamla", kosul: durum.tamamlananlar.length >= 5 },
+    { simge: "♨", ad: "Seri başladı", bilgi: "Bir öğrenme serisi başlat", kosul: durum.seri >= 1 },
+    { simge: "◇", ad: "Python temelleri", bilgi: "8 dersi tamamla", kosul: durum.tamamlananlar.length >= 8 },
+    { simge: "★", ad: "Deneyim sahibi", bilgi: "100 XP kazan", kosul: durum.xp >= 100 }
+  ];
+
+  const alan = document.getElementById("badgeGrid");
+  alan.innerHTML = "";
+
+  rozetler.forEach((rozet) => {
+    const kart = document.createElement("div");
+    kart.className = "achievement-badge" + (rozet.kosul ? " unlocked" : "");
+    kart.innerHTML = `
+      <span class="badge-symbol">${rozet.kosul ? rozet.simge : "◇"}</span>
+      <span><strong>${rozet.ad}</strong><small>${rozet.kosul ? "Kazanıldı" : rozet.bilgi}</small></span>
+    `;
+    alan.appendChild(kart);
+  });
+}
+
+// Basit editör: başlangıç seviyesindeki print ve metin değişkenlerini gösterir.
+// Bu bölüm gerçek Python kodu çalıştırmaz.
+function koduCalistir() {
+  const kod = document.getElementById("codeEditor").value;
+  const cikti = document.getElementById("codeOutput");
+  const satirlar = kod.split("\n");
+  const degiskenler = {};
+  const sonuc = [];
+
+  for (let satir of satirlar) {
+    satir = satir.trim();
+
+    if (!satir || satir.startsWith("#")) {
+      continue;
+    }
+
+    const atama = satir.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*["'](.*)["']$/);
+    if (atama) {
+      degiskenler[atama[1]] = atama[2];
+      continue;
+    }
+
+    const printSatiri = satir.match(/^print\((.*)\)$/);
+    if (printSatiri) {
+      let ifade = printSatiri[1].trim();
+
+      // Önce tırnak içindeki metinleri kontrol et.
+      const parcalar = ifade.split("+").map((parca) => {
+        parca = parca.trim();
+
+        if ((parca.startsWith('"') && parca.endsWith('"')) || (parca.startsWith("'") && parca.endsWith("'"))) {
+          return parca.slice(1, -1);
+        }
+
+        if (Object.prototype.hasOwnProperty.call(degiskenler, parca)) {
+          return degiskenler[parca];
+        }
+
+        return null;
+      });
+
+      if (parcalar.some((parca) => parca === null)) {
+        sonuc.push("Bu örnek editörde henüz desteklenmiyor.");
+      } else {
+        sonuc.push(parcalar.join(""));
+      }
+      continue;
+    }
+
+    sonuc.push("Bu satır henüz desteklenmiyor: " + satir);
+  }
+
+  cikti.textContent = sonuc.length ? sonuc.join("\n") : "Çıktı oluşmadı. Kodunu kontrol et.";
+}
+
+// Menüdeki butonları sayfalara bağla.
+document.querySelectorAll("[data-page]").forEach((buton) => {
+  buton.addEventListener("click", () => sayfaAc(buton.dataset.page));
+});
+
+document.querySelectorAll("[data-go]").forEach((buton) => {
+  buton.addEventListener("click", () => {
+    sayfaAc(buton.dataset.go);
+    if (buton.dataset.go === "learn") ogrenmeYolunuCiz();
+  });
+});
+
+document.getElementById("menuButton").addEventListener("click", () => {
+  document.getElementById("sidebar").classList.toggle("open");
+});
+
+document.getElementById("profileButton").addEventListener("click", () => {
+  toastGoster("İlerleme bilgilerin bu tarayıcıda saklanır.");
+});
+
+document.getElementById("checkAnswer").addEventListener("click", cevabiKontrolEt);
+document.getElementById("nextLesson").addEventListener("click", sonrakiDerseGit);
+document.getElementById("runCode").addEventListener("click", koduCalistir);
+
+document.getElementById("resetCode").addEventListener("click", () => {
+  document.getElementById("codeEditor").value = '# İlk kodunu yaz!\nisim = "Dünya"\nprint("Merhaba, " + isim)';
+  document.getElementById("codeOutput").textContent = "Kodunu çalıştırdığında sonuç burada görünecek.";
+});
+
+// İlk açılışta sayfayı ve kayıtlı ilerlemeyi hazırla.
+arayuzuGuncelle();
+ogrenmeYolunuCiz();
