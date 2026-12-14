@@ -795,13 +795,84 @@ function okulDersleriniCiz() {
     alan.appendChild(test);
   }
 }
-function konuTekrariBaslat(){
-  const panel=document.getElementById("studyPanel");
-  const konular=[{b:"Print komutu",a:"print() ekrana metin veya değer yazdırır.",k:'print("Merhaba Dünya")'},{b:"Değişkenler",a:"Değişkenler değerleri isimlerle saklar.",k:'isim = "Ada"\\nprint(isim)'},{b:"Veri türleri",a:"int tam sayı, float ondalıklı sayı, str metin, bool mantıksal değer için kullanılır.",k:'yas = 15\\nboy = 1.72\\naktif = True'},{b:"Koşullar",a:"if koşul doğruysa girintili blok çalışır; else alternatif bloktur.",k:'puan = 70\\nif puan >= 50:\\n    print("Geçti")\\nelse:\\n    print("Tekrar dene")'}];
-  let i=0;function draw(){const q=konular[i%konular.length];panel.innerHTML="<div class='eyebrow'>KONU TEKRARI · "+(i+1)+"</div><h3>"+q.b+"</h3><p>"+q.a+"</p><pre class='study-question'>"+q.k+"</pre><button class='secondary-button' id='studyNext'>Sonraki konu →</button>";document.getElementById("studyNext").addEventListener("click",()=>{i++;draw();});}draw();
+let studyIndex = 0;
+let studyPool = [];
+let studyScore = 0;
+let studyAnswered = false;
+function calismaArayuzunuKur() {
+  const panel = document.getElementById("studyPanel");
+  if (!panel) return;
+  const courses = window.SYNTAX_SCHOOL || [];
+  let options = '<option value="all">Tüm konular</option><option value="python">Python temelleri</option>';
+  courses.forEach((course, index) => { options += '<option value="school-' + index + '">' + course.baslik + '</option>'; });
+  panel.innerHTML = '<div class="study-picker"><label for="studySubject">Çalışma konusu</label><select id="studySubject">' + options + '</select><p>İstediğin kadar soru çöz. Enerji veya günlük soru sınırı yok.</p></div><div class="study-session" id="studySession"><div class="eyebrow">SINIRSIZ ÇALIŞMA</div><h3>Çalışma konunu seç.</h3><p class="muted">Konu tekrarı veya test başlat. İlerlemen bu oturum boyunca takip edilir.</p><button class="primary-button" id="startStudy">Çalışmaya başla →</button></div>';
+  document.getElementById("startStudy").addEventListener("click", calismayiBaslat);
 }
-function karisikTestBaslat(){
-  const panel=document.getElementById("studyPanel");
-  const pool=dersler.map(d=>({ders:d.baslik,soru:d.soru,kod:d.soruKod||d.ornek,secenekler:d.secenekler,dogru:d.dogru,aciklama:d.aciklamaCevap}));
-  let i=0;function draw(){const q=pool[i%pool.length];panel.innerHTML="<div class='eyebrow'>KARIŞIK TEST · SORU "+(i+1)+"</div><h3>"+q.ders+"</h3><div class='study-question'><p>"+q.soru+"</p><pre>"+q.kod+"</pre><div class='study-answer' id='studyAnswers'></div><p id='studyFeedback'></p></div>";q.secenekler.forEach((s,n)=>{const b=document.createElement("button");b.textContent=s;b.addEventListener("click",()=>{const f=document.getElementById("studyFeedback");f.textContent=(n===q.dogru?"Doğru! ":"Yanlış, tekrar deneyebilirsin. ")+q.aciklama;f.style.color=n===q.dogru?"#8ce0b2":"#e9a1a1";if(n===q.dogru){efektCal("dogru");const next=document.createElement("button");next.className="secondary-button";next.textContent="Sonraki soru →";next.addEventListener("click",()=>{i++;draw();});panel.appendChild(next);}else efektCal("yanlis");});document.getElementById("studyAnswers").appendChild(b);});}draw();
+function tumCalismaSorulari() {
+  const pool = [];
+  dersler.forEach(d => pool.push({ ders:d.baslik, soru:d.soru, kod:d.soruKod || d.ornek, secenekler:d.secenekler, dogru:d.dogru, aciklama:d.aciklamaCevap, kategori:"python" }));
+  (window.SYNTAX_SCHOOL || []).forEach((course,index) => (course.sorular || []).forEach(q => pool.push({ ders:course.baslik, soru:q.soru, kod:q.kod || "", secenekler:q.secenekler, dogru:q.dogru, aciklama:q.aciklama, kategori:"school-" + index })));
+  return pool;
+}
+function calismayiBaslat() {
+  const selected = document.getElementById("studySubject").value;
+  studyPool = tumCalismaSorulari().filter(q => selected === "all" || q.kategori === selected);
+  studyPool.sort(() => Math.random() - 0.5);
+  studyIndex = 0;
+  studyScore = 0;
+  studySorusuGoster();
+}
+function studySorusuGoster() {
+  const panel = document.getElementById("studySession");
+  if (!studyPool.length) {
+    panel.innerHTML = '<h3>Bu konuda henüz test sorusu yok.</h3><p class="muted">Başka bir konu seçebilir veya konu tekrarını kullanabilirsin.</p>';
+    return;
+  }
+  const q = studyPool[studyIndex % studyPool.length];
+  studyAnswered = false;
+  panel.innerHTML = '<div class="study-session-top"><span class="eyebrow">SORU ' + (studyIndex + 1) + '</span><span class="study-score">' + studyScore + ' doğru</span></div><h3>' + q.ders + '</h3><p class="study-question-text"></p><pre class="study-code"></pre><div class="study-answer" id="studyAnswers"></div><div class="study-feedback" id="studyFeedback" aria-live="polite"></div>';
+  panel.querySelector(".study-question-text").textContent = q.soru;
+  panel.querySelector(".study-code").textContent = q.kod || "Bu soru için kod örneği gerekmiyor.";
+  q.secenekler.forEach((choice,index) => {
+    const button = document.createElement("button");
+    button.textContent = choice;
+    button.addEventListener("click", () => {
+      if (studyAnswered) return;
+      studyAnswered = true;
+      const correct = index === q.dogru;
+      panel.querySelectorAll(".study-answer button").forEach((item,i) => {
+        item.disabled = true;
+        if (i === q.dogru) item.classList.add("correct");
+        if (i === index && !correct) item.classList.add("wrong");
+      });
+      const feedback = document.getElementById("studyFeedback");
+      feedback.textContent = (correct ? "Doğru cevap! " : "Bu cevap doğru değil. ") + q.aciklama;
+      feedback.className = "study-feedback " + (correct ? "good" : "bad");
+      if (correct) { studyScore++; efektCal("dogru"); } else efektCal("yanlis");
+      const next = document.createElement("button");
+      next.className = "primary-button";
+      next.textContent = "Sonraki soru →";
+      next.addEventListener("click", () => { studyIndex++; studySorusuGoster(); });
+      panel.appendChild(next);
+    });
+    document.getElementById("studyAnswers").appendChild(button);
+  });
+}
+function konuTekrariBaslat() {
+  calismaArayuzunuKur();
+  const panel = document.getElementById("studySession");
+  const lessons = dersler.map(d => ({ baslik:d.baslik, aciklama:d.konu, kod:d.ornek }));
+  let index = 0;
+  function render() {
+    const lesson = lessons[index % lessons.length];
+    panel.innerHTML = '<div class="eyebrow">KONU TEKRARI · ' + (index + 1) + '</div><h3>' + lesson.baslik + '</h3><p></p><pre class="study-code"></pre><button class="primary-button" id="reviewNext">Sonraki konu →</button>';
+    panel.querySelector("p").textContent = lesson.aciklama;
+    panel.querySelector("pre").textContent = lesson.kod;
+    document.getElementById("reviewNext").addEventListener("click", () => { index++; render(); });
+  }
+  render();
+}
+function karisikTestBaslat() {
+  calismaArayuzunuKur();
+  calismayiBaslat();
 }
