@@ -116,6 +116,8 @@ let muzikAcik = false;
 let audioContext = null;
 let muzikOscillatorlari = [];
 let muzikKazanci = null;
+let muzikZamanlayici = null;
+let muzikNotaIndex = 0;
 
 // Daha önce kaydedilmiş ilerlemeyi yükle.
 function yukleDurum() {
@@ -246,9 +248,35 @@ function muzikBaslat() {
     osilator.start();
     muzikOscillatorlari.push(osilator);
   });
+
+  // Arka planda yavaşça tekrarlanan hafif nota dizisi.
+  const notalar = [392, 493.88, 587.33, 493.88, 440, 523.25, 659.25, 523.25];
+  muzikZamanlayici = setInterval(() => {
+    if (!muzikKazanci) return;
+
+    const nota = ctx.createOscillator();
+    const notaKazanci = ctx.createGain();
+    nota.type = "sine";
+    nota.frequency.value = notalar[muzikNotaIndex % notalar.length];
+    muzikNotaIndex += 1;
+
+    notaKazanci.gain.setValueAtTime(0.0001, ctx.currentTime);
+    notaKazanci.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.04);
+    notaKazanci.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.48);
+
+    nota.connect(notaKazanci);
+    notaKazanci.connect(muzikKazanci);
+    nota.start();
+    nota.stop(ctx.currentTime + 0.5);
+  }, 620);
 }
 
 function muzikDurdur() {
+  if (muzikZamanlayici) {
+    clearInterval(muzikZamanlayici);
+    muzikZamanlayici = null;
+  }
+
   muzikOscillatorlari.forEach((osilator) => {
     try { osilator.stop(); } catch (hata) {}
   });
