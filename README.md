@@ -2,66 +2,57 @@
 
 **Kodlamayı öğrenmenin yeni yolu.**
 
-SYNTAX, yazılım öğrenmeye yeni başlayan kişilerin konuları küçük derslerle öğrenebilmesi ve öğrendiklerini kısa alıştırmalarla pekiştirebilmesi için hazırlanmış responsive bir web projesidir.
+SYNTAX; yazılım öğrenme dersleri, sınırsız pratik, okul notları ve tarayıcı içinde Python çalışma alanı sunan mobil uyumlu bir eğitim projesidir.
 
 ## Özellikler
 
-- Mobil, tablet ve masaüstü ekranlarına uyumlu arayüz
-- Python temelleri için 8 adımlı başlangıç öğrenme yolu
-- Çoktan seçmeli etkileşimli ders soruları
-- Ders tamamlama, XP ve günlük seri takibi
-- Tarayıcıda saklanan yerel ilerleme (localStorage)
-- Başarı rozetleri
-- Başlangıç seviyesinde Python çıktı simülatörü
-- Türkçe kullanıcı arayüzü
-- Açılıp kapatılabilen kısa ses efektleri
-- İsteğe bağlı, düşük seviyeli fon müziği ve ses seviyesi kontrolü
-- Sorularda soruyla doğrudan ilgili, eksiksiz Python kod örneği
+- Telefon, tablet ve masaüstü uyumlu arayüz
+- Python başlangıç öğrenme yolu ve XP ilerlemesi
+- Serbest Çalış: konu tekrarı ve seçilebilir testler, enerji sınırı olmadan
+- Okul Derslerim: yüklenen PDF notlarından hazırlanmış konu alanları ve testler
+- CodeMirror tabanlı Python editörü: sözdizimi renklendirme, satır numaraları, otomatik parantez ve girinti
+- Pyodide ile tarayıcı içinde gerçek Python kodu çalıştırma
+- Ayrı konsol alanı, hata/çıktı görünümü ve `input()` için konsol giriş satırı
+- Web Audio API ile açılıp kapatılabilen ses efektleri ve fon müziği
+- Tarayıcıda yerel ilerleme kaydı
 
-## Projeyi çalıştırma
+## Çalıştırma
 
-1. Bu repository'yi bilgisayarına indir veya GitHub üzerinden aç.
-2. `index.html` dosyasını tarayıcıda çalıştır.
-3. İstersen VS Code veya başka bir editörle dosyaları düzenle.
+1. Depoyu GitHub Pages ile yayınla veya `index.html` dosyasını bir web sunucusunda aç.
+2. İlk Python çalıştırmasında Pyodide indirilir. CodeMirror ve Pyodide CDN kaynakları nedeniyle internet bağlantısı gerekir.
+3. Python sayfasında kodu yazıp **Çalıştır** düğmesine bas. Masaüstünde Ctrl+Enter kısayolu da kullanılabilir.
+4. `input("Adın: ")` gibi girişler için konsolun altındaki kutuya yanıt yazıp Gönder'e bas.
 
-Proje şu anda HTML, CSS ve JavaScript kullanır. Kurulum veya paket yükleme gerektirmez.
+## Python çalışma ortamı hakkında
 
-## Dosya yapısı
+Kodlar Pyodide kullanılarak tarayıcı içinde WebAssembly üzerinden çalıştırılır; SYNTAX sunucusuna gönderilmez. Bu, standart Python yorumlayıcısına yakın gerçek bir Python çalışma ortamıdır, ancak masaüstü PyCharm'ın tamamı değildir. İşletim sistemi erişimi, yerel dosya sistemi ve bazı yerel paketler farklı veya kısıtlı olabilir. İlk yükleme cihaz ve bağlantı hızına göre zaman alabilir.
 
-```text
-syntax/
-├── index.html
-├── styles.css
-├── app.js
-└── README.md
-```
+## Dosyalar
 
-## Ses sistemi\n\nSes efektleri ve fon müziği tarayıcının Web Audio API özelliğiyle üretilir; harici ses dosyası veya ek paket gerekmez. Tarayıcıların otomatik ses başlatma kısıtlamaları nedeniyle ses ve müzik kullanıcı tarafından açılır.\n\n## Önemli teknik not
+- `index.html`: sayfa yapısı
+- `styles.css`: responsive tasarım
+- `app.js`: etkileşimler, ses, Python çalıştırma ve pratik
+- `school-data.js`: PDF tabanlı ders içerikleri
 
-Pratik alanındaki editör, başlangıç seviyesinde birkaç Python örneğinin çıktısını göstermek için hazırlanmış küçük bir simülatördür. Gerçek bir Python yorumlayıcısı değildir ve girilen kodları sunucuda çalıştırmaz. Gerçek kod çalıştırma özelliği ilerleyen sürümlerde güvenli ve izole bir çalışma ortamıyla eklenebilir.
+## Ses
 
-Kullanıcı ilerlemesi şu an yalnızca kullanılan tarayıcının `localStorage` alanında tutulur. Hesap sistemi ve bulut senkronizasyonu henüz bulunmamaktadır.
+Ses efektleri ve fon müziği Web Audio API ile üretilir. Tarayıcıların otomatik ses kısıtlamaları nedeniyle ses ve müzik düğmelerine kullanıcı dokunmalıdır. Ses seviyesi müzik kaydırıcısından ayarlanır.
 
-## Yol haritası
+## Bilinen sınırlar
 
-- [x] İlk responsive arayüz
-- [x] Python başlangıç dersleri
-- [x] XP ve ders ilerlemesi
-- [x] Başarı rozetleri
-- [x] Basit pratik alanı
-- [x] İsteğe bağlı ses efektleri ve fon müziği
-- [x] Kod örneği gösteren daha açık ders soruları
-- [ ] Gerçek Python çalışma ortamı
-- [ ] Kullanıcı hesabı ve bulut kayıt sistemi
-- [ ] Yeni öğrenme yolları (JavaScript, HTML ve CSS)
-- [ ] İleri seviye dersler ve mini projeler
-- [ ] Mobil uygulama
+- Pyodide, masaüstü PyCharm'ın debugger, proje yönetimi ve tüm yerel Python paketleri özelliklerini sağlamaz.
+- İlk açılışta CodeMirror ve Pyodide için internet gerekir.
+- Kullanıcı ilerlemesi şu anda yalnızca aynı tarayıcıdaki localStorage alanında tutulur; hesap ve bulut eşitleme yoktur.
+- Bazı Android tarayıcıları arka plana alındığında ses oynatımını duraklatabilir.
 
-## Katkı
+## Sonraki geliştirmeler
 
-Fikir, hata bildirimi ve geliştirme önerileri için GitHub Issues kullanılabilir.
+- Dosya sekmeleri ve birden fazla Python dosyası
+- Hata satırına gitme ve daha ayrıntılı çalışma geçmişi
+- Dersler için daha fazla soru ve konu bazlı ilerleme
+- Kullanıcı hesabı ve bulut senkronizasyonu
+- JavaScript, HTML ve CSS öğrenme yolları
 
 ---
 
 **SYNTAX** · Merak et. Öğren. Üret.
-\n\n## Yeni çalışma alanları\n- Serbest Çalış: Enerji veya bekleme sistemi olmadan konu tekrarı ve karışık test.\n- Okul Derslerim: Kullanıcının yüklediği PDF notlarından konu başlıkları, örnekler, testler ve PDF kaynak listeleri.\n- Gerçek Python Laboratuvarı: Pyodide ile Python kodu tarayıcı içinde WebAssembly üzerinden çalıştırılır. İlk kullanımda CDN'den indirilir ve internet bağlantısı gerekir. Kod tarayıcıda çalışır.\n
