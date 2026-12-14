@@ -64,3 +64,4 @@ Fikir, hata bildirimi ve geliştirme önerileri için GitHub Issues kullanılabi
 ---
 
 **SYNTAX** · Merak et. Öğren. Üret.
+\n\n## Yeni çalışma alanları\n- Serbest Çalış: Enerji veya bekleme sistemi olmadan konu tekrarı ve karışık test.\n- Okul Derslerim: Kullanıcının yüklediği PDF notlarından konu başlıkları, örnekler, testler ve PDF kaynak listeleri.\n- Gerçek Python Laboratuvarı: Pyodide ile Python kodu tarayıcı içinde WebAssembly üzerinden çalıştırılır. İlk kullanımda CDN'den indirilir ve internet bağlantısı gerekir. Kod tarayıcıda çalışır.\n
