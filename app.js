@@ -7,6 +7,7 @@ const dersler = [
     aciklama: "Python, okunması kolay ve birçok alanda kullanılan bir programlama dilidir.",
     konu: "Python kodları genellikle soldan sağa okunur. Bir programı çalıştırdığında bilgisayar yazdığın komutları sırayla yerine getirir.",
     ornek: 'print("Merhaba Dünya")',
+    soruKod: 'print("Merhaba Dünya")',
     soru: "Python'da ekrana yazı yazdırmak için hangi komut kullanılır?",
     secenekler: ["show('Merhaba')", 'print("Merhaba")', "write('Merhaba')"],
     dogru: 1,
@@ -18,6 +19,7 @@ const dersler = [
     aciklama: "print() komutuyla metinleri ve değerleri ekrana yazdırabilirsin.",
     konu: 'Metin yazdırırken tırnak işareti kullanılır. Örneğin print("Selam") komutu ekrana Selam yazar. Parantezler de komutun bir parçasıdır.',
     ornek: 'print("Bugün kod yazıyorum!")',
+    soruKod: 'print("Python")',
     soru: 'Aşağıdaki kod ekrana ne yazdırır? print("Python")',
     secenekler: ["JavaScript", "Python", "Ekrana hiçbir şey yazmaz"],
     dogru: 1,
@@ -103,6 +105,11 @@ let aktifDers = 0;
 let secilenCevap = null;
 let cevapKontrolEdildi = false;
 let toastZamanlayici;
+let sesAcik = false;
+let muzikAcik = false;
+let audioContext = null;
+let muzikOscillatorlari = [];
+let muzikKazanci = null;
 
 // Daha önce kaydedilmiş ilerlemeyi yükle.
 function yukleDurum() {
@@ -162,6 +169,121 @@ function toastGoster(mesaj) {
   toast.classList.add("show");
   clearTimeout(toastZamanlayici);
   toastZamanlayici = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+function sesMotorunuHazirla() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return null;
+
+  if (!audioContext) {
+    audioContext = new AudioContextClass();
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+
+  return audioContext;
+}
+
+// Küçük, kısa sesler üretir. Harici ses dosyası gerekmez.
+function efektCal(tur) {
+  if (!sesAcik) return;
+
+  const ctx = sesMotorunuHazirla();
+  if (!ctx) return;
+
+  const ayarlar = {
+    secim: [520, 0.07, "sine"],
+    dogru: [740, 0.16, "sine"],
+    yanlis: [210, 0.18, "triangle"],
+    tamam: [880, 0.24, "sine"]
+  };
+
+  const [frekans, sure, dalga] = ayarlar[tur] || ayarlar.secim;
+  const osilator = ctx.createOscillator();
+  const kazanc = ctx.createGain();
+
+  osilator.type = dalga;
+  osilator.frequency.setValueAtTime(frekans, ctx.currentTime);
+  if (tur === "dogru" || tur === "tamam") {
+    osilator.frequency.exponentialRampToValueAtTime(frekans * 1.35, ctx.currentTime + sure);
+  }
+
+  kazanc.gain.setValueAtTime(0.0001, ctx.currentTime);
+  kazanc.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.015);
+  kazanc.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + sure);
+
+  osilator.connect(kazanc);
+  kazanc.connect(ctx.destination);
+  osilator.start();
+  osilator.stop(ctx.currentTime + sure + 0.02);
+}
+
+function muzikBaslat() {
+  const ctx = sesMotorunuHazirla();
+  if (!ctx || muzikOscillatorlari.length) return;
+
+  muzikKazanci = ctx.createGain();
+  muzikKazanci.gain.value = Number(document.getElementById("musicVolume").value) / 1000;
+  muzikKazanci.connect(ctx.destination);
+
+  // Sakin, düşük sesli arka plan akorları.
+  [110, 164.81, 220].forEach((frekans, index) => {
+    const osilator = ctx.createOscillator();
+    const katman = ctx.createGain();
+    osilator.type = index === 1 ? "triangle" : "sine";
+    osilator.frequency.value = frekans;
+    katman.gain.value = index === 0 ? 0.42 : 0.2;
+    osilator.connect(katman);
+    katman.connect(muzikKazanci);
+    osilator.start();
+    muzikOscillatorlari.push(osilator);
+  });
+}
+
+function muzikDurdur() {
+  muzikOscillatorlari.forEach((osilator) => {
+    try { osilator.stop(); } catch (hata) {}
+  });
+  muzikOscillatorlari = [];
+  if (muzikKazanci) {
+    muzikKazanci.disconnect();
+    muzikKazanci = null;
+  }
+}
+
+function sesKontrolleriniKur() {
+  const sesButonu = document.getElementById("soundToggle");
+  const muzikButonu = document.getElementById("musicToggle");
+  const sesSeviyesi = document.getElementById("musicVolume");
+
+  sesButonu.addEventListener("click", () => {
+    sesAcik = !sesAcik;
+    sesButonu.classList.toggle("active", sesAcik);
+    sesButonu.setAttribute("aria-pressed", String(sesAcik));
+    sesButonu.textContent = sesAcik ? "♫ Ses açık" : "♫ Ses kapalı";
+    if (sesAcik) efektCal("secim");
+  });
+
+  muzikButonu.addEventListener("click", () => {
+    muzikAcik = !muzikAcik;
+    muzikButonu.classList.toggle("active", muzikAcik);
+    muzikButonu.setAttribute("aria-pressed", String(muzikAcik));
+    muzikButonu.textContent = muzikAcik ? "♪ Müzik açık" : "♪ Müzik kapalı";
+
+    if (muzikAcik) {
+      muzikBaslat();
+    } else {
+      muzikDurdur();
+    }
+  });
+
+  sesSeviyesi.addEventListener("input", () => {
+    if (muzikKazanci) {
+      muzikKazanci.gain.value = Number(sesSeviyesi.value) / 1000;
+    }
+  });
 }
 
 function sayfaAc(sayfa) {
@@ -260,6 +382,7 @@ function dersAc(index) {
   aciklama.appendChild(kod);
 
   document.getElementById("questionText").textContent = ders.soru;
+  document.getElementById("questionCode").textContent = ders.soruKod || ders.ornek;
   document.getElementById("answerFeedback").textContent = "";
   document.getElementById("answerFeedback").className = "answer-feedback";
   document.getElementById("checkAnswer").classList.remove("hidden");
@@ -275,6 +398,7 @@ function dersAc(index) {
     secenekButonu.addEventListener("click", () => {
       if (cevapKontrolEdildi) return;
       secilenCevap = indexSecenek;
+      efektCal("secim");
       secenekAlan.querySelectorAll("button").forEach((b) => b.classList.remove("selected"));
       secenekButonu.classList.add("selected");
     });
@@ -294,6 +418,7 @@ function cevabiKontrolEt() {
   const ders = dersler[aktifDers];
   const secenekler = document.querySelectorAll(".answer-option");
   const dogruMu = secilenCevap === ders.dogru;
+  efektCal(dogruMu ? "dogru" : "yanlis");
   const geriBildirim = document.getElementById("answerFeedback");
 
   secenekler[ders.dogru].classList.add("correct");
@@ -308,6 +433,7 @@ function cevabiKontrolEt() {
     if (!tamamlandiMi(aktifDers)) {
       durum.tamamlananlar.push(aktifDers);
       durum.xp += 20;
+      efektCal("tamam");
       aktiviteyiKaydet();
       kaydetDurum();
       arayuzuGuncelle();
@@ -441,7 +567,7 @@ document.getElementById("profileButton").addEventListener("click", () => {
 
 document.getElementById("checkAnswer").addEventListener("click", cevabiKontrolEt);
 document.getElementById("nextLesson").addEventListener("click", sonrakiDerseGit);
-document.getElementById("runCode").addEventListener("click", koduCalistir);
+document.getElementById("runCode").addEventListener("click", () => { koduCalistir(); efektCal("secim"); });
 
 document.getElementById("resetCode").addEventListener("click", () => {
   document.getElementById("codeEditor").value = '# İlk kodunu yaz!\nisim = "Dünya"\nprint("Merhaba, " + isim)';
@@ -449,5 +575,6 @@ document.getElementById("resetCode").addEventListener("click", () => {
 });
 
 // İlk açılışta sayfayı ve kayıtlı ilerlemeyi hazırla.
+sesKontrolleriniKur();
 arayuzuGuncelle();
 ogrenmeYolunuCiz();
