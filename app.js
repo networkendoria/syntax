@@ -117,7 +117,9 @@ let audioContext = null;
 let muzikOscillatorlari = [];
 let muzikKazanci = null;
 let muzikZamanlayici = null;
-let muzikNotaIndex = 0;\nlet pyodide = null;\nlet aktifOkulDersi = 0;
+let muzikNotaIndex = 0;
+let pyodide = null;
+let aktifOkulDersi = 0;
 
 // Daha önce kaydedilmiş ilerlemeyi yükle.
 function yukleDurum() {
@@ -349,12 +351,15 @@ function sayfaAc(sayfa) {
     home: "Genel Bakış",
     learn: "Öğrenme Yolu",
     lesson: "Ders",
-    practice: "Pratik Alanı",\n    study: "Serbest Çalış",\n    school: "Okul Derslerim",
+    practice: "Pratik Alanı",
+    study: "Serbest Çalış",
+    school: "Okul Derslerim",
     achievements: "Başarılar"
   };
 
   document.getElementById("pageName").textContent = isimler[sayfa] || "SYNTAX";
-  document.getElementById("sidebar").classList.remove("open");\n  if (sayfa === "school") okulDersleriniCiz();
+  document.getElementById("sidebar").classList.remove("open");
+  if (sayfa === "school") okulDersleriniCiz();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -621,7 +626,10 @@ document.getElementById("resetCode").addEventListener("click", () => {
   document.getElementById("codeOutput").textContent = "Kodunu çalıştırdığında sonuç burada görünecek.";
 });
 
-document.getElementById("studyReview").addEventListener("click", konuTekrariBaslat);\ndocument.getElementById("studyQuiz").addEventListener("click", karisikTestBaslat);\n\n// İlk açılışta sayfayı ve kayıtlı ilerlemeyi hazırla.
+document.getElementById("studyReview").addEventListener("click", konuTekrariBaslat);
+document.getElementById("studyQuiz").addEventListener("click", karisikTestBaslat);
+
+// İlk açılışta sayfayı ve kayıtlı ilerlemeyi hazırla.
 sesKontrolleriniKur();
 arayuzuGuncelle();
 ogrenmeYolunuCiz();
