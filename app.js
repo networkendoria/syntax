@@ -181,14 +181,19 @@ function toastGoster(mesaj) {
 
 function sesMotorunuHazirla() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) return null;
+  if (!AudioContextClass) {
+    toastGoster("Bu tarayıcı ses efektlerini desteklemiyor.");
+    return null;
+  }
 
   if (!audioContext) {
     audioContext = new AudioContextClass();
   }
 
   if (audioContext.state === "suspended") {
-    audioContext.resume();
+    audioContext.resume().catch(() => {
+      toastGoster("Ses için tarayıcı izin vermedi. Düğmeye tekrar dokun.");
+    });
   }
 
   return audioContext;
@@ -233,7 +238,7 @@ function muzikBaslat() {
   if (!ctx || muzikOscillatorlari.length) return;
 
   muzikKazanci = ctx.createGain();
-  muzikKazanci.gain.value = Number(document.getElementById("musicVolume").value) / 1000;
+  muzikKazanci.gain.value = Number(document.getElementById("musicVolume").value) / 100;
   muzikKazanci.connect(ctx.destination);
 
   // Sakin, düşük sesli arka plan akorları.
@@ -261,7 +266,7 @@ function muzikBaslat() {
     muzikNotaIndex += 1;
 
     notaKazanci.gain.setValueAtTime(0.0001, ctx.currentTime);
-    notaKazanci.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.04);
+    notaKazanci.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.04);
     notaKazanci.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.48);
 
     nota.connect(notaKazanci);
@@ -297,7 +302,13 @@ function sesKontrolleriniKur() {
     sesButonu.classList.toggle("active", sesAcik);
     sesButonu.setAttribute("aria-pressed", String(sesAcik));
     sesButonu.textContent = sesAcik ? "♫ Ses açık" : "♫ Ses kapalı";
-    if (sesAcik) efektCal("secim");
+    if (sesAcik) {
+      sesMotorunuHazirla();
+      efektCal("tamam");
+      toastGoster("Ses efektleri açıldı.");
+    } else {
+      toastGoster("Ses efektleri kapatıldı.");
+    }
   });
 
   muzikButonu.addEventListener("click", () => {
@@ -308,14 +319,16 @@ function sesKontrolleriniKur() {
 
     if (muzikAcik) {
       muzikBaslat();
+      toastGoster("Fon müziği açıldı.");
     } else {
       muzikDurdur();
+      toastGoster("Fon müziği kapatıldı.");
     }
   });
 
   sesSeviyesi.addEventListener("input", () => {
     if (muzikKazanci) {
-      muzikKazanci.gain.value = Number(sesSeviyesi.value) / 1000;
+      muzikKazanci.gain.value = Number(sesSeviyesi.value) / 100;
     }
   });
 }
