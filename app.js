@@ -360,6 +360,8 @@ function sayfaAc(sayfa) {
   document.getElementById("pageName").textContent = isimler[sayfa] || "SYNTAX";
   document.getElementById("sidebar").classList.remove("open");
   if (sayfa === "school") okulDersleriniCiz();
+  if (sayfa === "practice") pythonEditoriniKur();
+  if (sayfa === "study" && !document.getElementById("studySubject")) calismaArayuzunuKur();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -622,8 +624,15 @@ document.getElementById("nextLesson").addEventListener("click", sonrakiDerseGit)
 document.getElementById("runCode").addEventListener("click", () => { pythonKodunuCalistir(); efektCal("secim"); });
 
 document.getElementById("resetCode").addEventListener("click", () => {
-  document.getElementById("codeEditor").value = '# İlk kodunu yaz!\nisim = "Dünya"\nprint("Merhaba, " + isim)';
-  document.getElementById("codeOutput").textContent = "Kodunu çalıştırdığında sonuç burada görünecek.";
+  const starter = '# İlk Python programın\nisim = "Dünya"\nprint("Merhaba, " + isim)';
+  if (pythonEditor) pythonEditor.setValue(starter);
+  else document.getElementById("codeEditor").value = starter;
+  efektCal("secim");
+});
+document.getElementById("clearConsole").addEventListener("click", konsoluTemizle);
+document.getElementById("sendConsoleInput").addEventListener("click", konsolGirdisiGonder);
+document.getElementById("consoleInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") konsolGirdisiGonder();
 });
 
 document.getElementById("studyReview").addEventListener("click", konuTekrariBaslat);
@@ -631,62 +640,122 @@ document.getElementById("studyQuiz").addEventListener("click", karisikTestBaslat
 
 // İlk açılışta sayfayı ve kayıtlı ilerlemeyi hazırla.
 sesKontrolleriniKur();
+calismaArayuzunuKur();
 arayuzuGuncelle();
 ogrenmeYolunuCiz();
 
+let pythonEditor = null;
+let pythonStdout = "";
+let pythonInputQueue = [];
+let pythonInputWaiter = null;
+let pythonRunCount = 0;
+
+function editordenKoduAl() {
+  return pythonEditor ? pythonEditor.getValue() : document.getElementById("codeEditor").value;
+}
+function konsolaYaz(metin, tur = "normal") {
+  const alan = document.getElementById("codeOutput");
+  const welcome = alan.querySelector(".console-welcome");
+  if (welcome) welcome.remove();
+  const satir = document.createElement("div");
+  satir.className = "console-line " + tur;
+  satir.textContent = metin;
+  alan.appendChild(satir);
+  alan.scrollTop = alan.scrollHeight;
+}
+function konsoluTemizle() {
+  document.getElementById("codeOutput").innerHTML = '<div class="console-welcome">Konsol temizlendi. Yeni kodunu çalıştırabilirsin.</div>';
+}
+function konsolGirdisiBekle() {
+  if (pythonInputQueue.length) return Promise.resolve(pythonInputQueue.shift());
+  return new Promise(resolve => { pythonInputWaiter = resolve; });
+}
+function konsolGirdisiGonder() {
+  const input = document.getElementById("consoleInput");
+  const value = input.value;
+  input.value = "";
+  if (pythonInputWaiter) { pythonInputWaiter(value); pythonInputWaiter = null; }
+  else pythonInputQueue.push(value);
+  konsolaYaz("› " + value, "command");
+}
 async function pyodideMotorunuYukle() {
   if (pyodide) return pyodide;
   if (window.pyodideLoadPromise) return window.pyodideLoadPromise;
-  const durumYazisi = document.getElementById("pythonStatus");
-  const buton = document.getElementById("runCode");
-  durumYazisi.textContent = "● Python motoru yükleniyor...";
-  buton.disabled = true;
-  window.pyodideLoadPromise = new Promise((resolve,reject) => {
+  const status = document.getElementById("pythonStatus");
+  const button = document.getElementById("runCode");
+  status.textContent = "● Python motoru indiriliyor...";
+  button.disabled = true;
+  window.pyodideLoadPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
     script.onload = async () => {
       try {
-        pyodide = await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"});
-        pyodide.setStdin({stdin:() => window.prompt("Python input() — bir değer gir:") ?? ""});
-        durumYazisi.textContent = "● Gerçek Python hazır";
-        durumYazisi.classList.add("python-ready");
-        buton.disabled = false;
+        pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
+        pyodide.registerJsModule("syntax_console", { read_line: () => konsolGirdisiBekle() });
+        await pyodide.runPythonAsync("import builtins\nfrom syntax_console import read_line\nasync def _syntax_input(prompt=''):\n    if prompt:\n        print(prompt, end='')\n    return await read_line()\nbuiltins.input = _syntax_input");
+        status.textContent = "● Python 3 hazır";
+        status.classList.add("python-ready");
+        document.getElementById("consoleState").textContent = "Python 3 hazır";
+        button.disabled = false;
         resolve(pyodide);
-      } catch(e) {
+      } catch (error) {
         window.pyodideLoadPromise = null;
-        durumYazisi.textContent = "● Python yüklenemedi";
-        buton.disabled = false;
-        reject(e);
+        status.textContent = "● Python yüklenemedi";
+        button.disabled = false;
+        reject(error);
       }
     };
     script.onerror = () => {
       window.pyodideLoadPromise = null;
-      durumYazisi.textContent = "● İnternet bağlantısını kontrol et";
-      buton.disabled = false;
-      reject(new Error("Python motoru indirilemedi. İnternet bağlantını kontrol et."));
+      status.textContent = "● İnternet bağlantısı gerekli";
+      button.disabled = false;
+      reject(new Error("Python motoru indirilemedi. İnternet bağlantısını kontrol et."));
     };
     document.head.appendChild(script);
   });
   return window.pyodideLoadPromise;
 }
 async function pythonKodunuCalistir() {
-  const kod = document.getElementById("codeEditor").value;
-  const cikti = document.getElementById("codeOutput");
-  const buton = document.getElementById("runCode");
-  buton.disabled = true;
-  cikti.textContent = "Python hazırlanıyor...";
+  const code = editordenKoduAl();
+  const button = document.getElementById("runCode");
+  button.disabled = true;
+  document.getElementById("consoleState").textContent = "Çalışıyor...";
+  pythonInputQueue = [];
+  pythonInputWaiter = null;
+  pythonStdout = "";
+  konsolaYaz(">>> Çalıştırma " + (++pythonRunCount), "command");
   try {
-    const motor = await pyodideMotorunuYukle();
-    let sonuc = "";
-    motor.setStdout({batched:(metin) => {sonuc += metin + "\\n";}});
-    motor.setStderr({batched:(metin) => {sonuc += metin + "\\n";}});
-    await motor.runPythonAsync(kod);
-    cikti.textContent = sonuc.trimEnd() || "Program tamamlandı. Ekrana yazdırılacak çıktı yok.";
+    const runtime = await pyodideMotorunuYukle();
+    runtime.setStdout({ batched: text => { pythonStdout += text + "\n"; } });
+    runtime.setStderr({ batched: text => { pythonStdout += "HATA: " + text + "\n"; } });
+    await runtime.runPythonAsync(code);
+    const lines = pythonStdout.replace(/\n$/, "").split("\n");
+    if (pythonStdout.trim()) lines.forEach(line => konsolaYaz(line, line.startsWith("HATA:") ? "error" : "normal"));
+    else konsolaYaz("Program tamamlandı (çıktı üretmedi).", "success");
+    konsolaYaz("Process finished with exit code 0", "success");
+    document.getElementById("consoleState").textContent = "Hazır";
     efektCal("tamam");
-  } catch(e) {
-    cikti.textContent = "Python hatası:\\n" + (e.message || String(e));
+  } catch (error) {
+    konsolaYaz(error.message || String(error), "error");
+    document.getElementById("consoleState").textContent = "Hata";
     efektCal("yanlis");
-  } finally {buton.disabled = false;}
+  } finally {
+    button.disabled = false;
+  }
+}
+function pythonEditoriniKur() {
+  if (pythonEditor || !window.CodeMirror) return;
+  const textarea = document.getElementById("codeEditor");
+  pythonEditor = CodeMirror.fromTextArea(textarea, {
+    mode: "python", theme: "dracula", lineNumbers: true,
+    indentUnit: 4, tabSize: 4, indentWithTabs: false,
+    autoCloseBrackets: true, lineWrapping: false,
+    extraKeys: { "Ctrl-Enter": pythonKodunuCalistir, "Cmd-Enter": pythonKodunuCalistir }
+  });
+  pythonEditor.setSize("100%", 390);
+  pythonEditor.on("cursorActivity", () => {
+    document.getElementById("editorCursor").textContent = "Satır " + (pythonEditor.getCursor().line + 1);
+  });
 }
 function okulDersleriniCiz() {
   const liste = document.getElementById("schoolCourseList");
