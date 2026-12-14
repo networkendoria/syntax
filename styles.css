@@ -88,3 +88,8 @@
 .study-answer button.correct{border-color:#5eae7c;background:#183023}.study-answer button.wrong{border-color:#bd6666;background:#351c22}.study-answer button:disabled{opacity:.85}
 @media(max-width:800px){.ide-layout{grid-template-columns:1fr}.CodeMirror{height:300px}.console-output{height:220px}}
 @media(max-width:560px){.ide-toolbar{align-items:flex-start;flex-direction:column}.ide-actions{width:100%;display:grid;grid-template-columns:1fr 1fr 1.2fr}.ide-actions button{font-size:10px;padding:9px 6px}.ide-file small{font-size:9px}.CodeMirror{height:260px;font-size:12px}.console-output{height:190px;font-size:11px}.ide-panel-heading{padding:0 9px}.ide-panel-heading #pythonStatus{font-size:9px}.ide-note{font-size:9px}}
+
+/* Fallback and touch-friendly editor sizing */
+#codeEditor{width:100%;min-height:300px;display:block;box-sizing:border-box;padding:16px;background:#10121b;color:#e1e4ed;border:0;outline:0;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.ide-actions button,.console-input-row button,.study-answer button{touch-action:manipulation}
+@media(max-width:560px){#codeEditor{min-height:260px;font-size:12px}.CodeMirror{max-width:100%}}
