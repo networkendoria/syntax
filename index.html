@@ -50,6 +50,7 @@
         <div class="top-actions">
           <div class="streak-pill"><span>♨</span><strong id="streakCount">0</strong><small>gün seri</small></div>
           <div class="xp-pill"><span>✦</span><strong id="xpCount">0 XP</strong></div>
+          <div class="sound-controls"><button class="sound-button" id="soundToggle" aria-pressed="false" title="Ses efektlerini aç veya kapat">♫ Ses kapalı</button><button class="sound-button music-button" id="musicToggle" aria-pressed="false" title="Fon müziğini aç veya kapat">♪ Müzik kapalı</button><label class="volume-control" title="Müzik seviyesi"><span>♪</span><input id="musicVolume" type="range" min="0" max="30" value="12" aria-label="Müzik seviyesi"></label></div>
         </div>
       </header>
 
@@ -133,6 +134,7 @@
             <div class="question-card">
               <div class="question-head"><span class="question-label">✦ BİLGİNİ DENE</span><span class="question-points">+20 XP</span></div>
               <h3 id="questionText"></h3>
+              <div class="question-code-wrap"><div class="question-code-label"><span>PYTHON 3</span><span>ÖRNEK KOD</span></div><pre id="questionCode" class="question-code"></pre></div>
               <div id="questionOptions" class="answer-options"></div>
               <div id="answerFeedback" class="answer-feedback" aria-live="polite"></div>
               <button class="primary-button full" id="checkAnswer">Cevabı kontrol et <span>→</span></button>
