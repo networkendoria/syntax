@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div class="app-shell">
@@ -50,7 +50,7 @@
         <div class="top-actions">
           <div class="streak-pill"><span>♨</span><strong id="streakCount">0</strong><small>gün seri</small></div>
           <div class="xp-pill"><span>✦</span><strong id="xpCount">0 XP</strong></div>
-          <div class="sound-controls"><button class="sound-button" id="soundToggle" aria-pressed="false" title="Ses efektlerini aç veya kapat">♫ Ses kapalı</button><button class="sound-button music-button" id="musicToggle" aria-pressed="false" title="Fon müziğini aç veya kapat">♪ Müzik kapalı</button><label class="volume-control" title="Müzik seviyesi"><span>♪</span><input id="musicVolume" type="range" min="0" max="30" value="12" aria-label="Müzik seviyesi"></label></div>
+          <div class="sound-controls"><button type="button" class="sound-button" id="soundToggle" aria-pressed="false" title="Ses efektlerini aç veya kapat">♫ Ses kapalı</button><button type="button" class="sound-button music-button" id="musicToggle" aria-pressed="false" title="Fon müziğini aç veya kapat">♪ Müzik kapalı</button><label class="volume-control" title="Müzik seviyesi"><span>♪</span><input id="musicVolume" type="range" min="0" max="30" value="12" aria-label="Müzik seviyesi"></label></div>
         </div>
       </header>
 
@@ -172,6 +172,6 @@ print("Merhaba, " + isim)</textarea>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
