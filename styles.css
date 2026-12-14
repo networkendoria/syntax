@@ -19,3 +19,37 @@
 .primary-button:active,.secondary-button:active,.sound-button:active{transform:scale(.98)}
 @media(max-width:800px){.sound-controls{gap:4px}.sound-button{padding:6px 7px;font-size:8px}.volume-control input{width:42px}}
 @media(max-width:560px){.sound-controls{gap:3px}.sound-button{font-size:0;width:30px;height:30px;padding:0}.sound-button::first-letter{font-size:15px}.sound-button#soundToggle::before{content:"♫";font-size:14px}.sound-button#musicToggle::before{content:"♪";font-size:14px}.volume-control{display:none}.top-actions{gap:4px}}
+
+
+/* Mobil başlık: istatistikler ve ses ayarları ayrı satırlara geçer. */
+.topbar{min-width:0}
+.top-actions{min-width:0;align-items:center}
+.sound-controls{flex-shrink:0}
+.sound-button{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;line-height:1.2}
+.volume-control input{appearance:none;-webkit-appearance:none;height:4px;border-radius:8px;background:#39334f;outline:none}
+.volume-control input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#a58aff;border:0}
+.volume-control input::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#a58aff;border:0}
+@media(max-width:800px){
+  .topbar{height:auto;min-height:64px;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding:10px 0}
+  .breadcrumb{flex:1;min-width:0}
+  .top-actions{width:100%;justify-content:flex-start;flex-wrap:wrap;gap:7px}
+  .sound-controls{margin-left:auto;gap:6px}
+  .sound-button{min-height:32px;padding:6px 9px;font-size:10px}
+  .volume-control{display:flex}
+  .volume-control input{width:58px}
+}
+@media(max-width:560px){
+  .topbar{min-height:0;padding:9px 0 11px;row-gap:9px}
+  .top-actions{gap:6px}
+  .streak-pill,.xp-pill{height:31px}
+  .sound-controls{gap:5px}
+  .sound-button{width:auto;height:31px;min-height:31px;padding:0 9px;font-size:9px;border-radius:8px}
+  .sound-button::before{content:none!important}
+  .volume-control{gap:4px;padding:0 2px}
+  .volume-control input{width:48px}
+}
+@media(max-width:380px){
+  .sound-button{font-size:8px;padding:0 7px}
+  .volume-control input{width:40px}
+  .breadcrumb{font-size:8px}
+}
