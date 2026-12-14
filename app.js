@@ -226,7 +226,7 @@ function efektCal(tur) {
   }
 
   kazanc.gain.setValueAtTime(0.0001, ctx.currentTime);
-  kazanc.gain.exponentialRampToValueAtTime(0.055, ctx.currentTime + 0.015);
+  kazanc.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.015);
   kazanc.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + sure);
 
   osilator.connect(kazanc);
@@ -692,7 +692,7 @@ async function pyodideMotorunuYukle() {
       try {
         pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/" });
         pyodide.registerJsModule("syntax_console", { read_line: () => konsolGirdisiBekle() });
-        await pyodide.runPythonAsync("import builtins\nfrom syntax_console import read_line\nasync def _syntax_input(prompt=''):\n    if prompt:\n        print(prompt, end='')\n    return await read_line()\nbuiltins.input = _syntax_input");
+        await pyodide.runPythonAsync("import ast\nfrom syntax_console import read_line\nasync def _syntax_input(prompt=''):\n    if prompt: print(prompt, end='')\n    return await read_line()\nclass _InputAwaiter(ast.NodeTransformer):\n    def visit_Call(self, node):\n        self.generic_visit(node)\n        if isinstance(node.func, ast.Name) and node.func.id == 'input':\n            return ast.copy_location(ast.Await(ast.Call(ast.Name('_syntax_input', ast.Load()), node.args, node.keywords)), node)\n        return node\nasync def _syntax_run(source):\n    tree = _InputAwaiter().visit(ast.parse(source))\n    ast.fix_missing_locations(tree)\n    compiled = compile(tree, '<main.py>', 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)\n    result = eval(compiled, globals())\n    if result is not None: await result");
         status.textContent = "● Python 3 hazır";
         status.classList.add("python-ready");
         document.getElementById("consoleState").textContent = "Python 3 hazır";
@@ -728,7 +728,8 @@ async function pythonKodunuCalistir() {
     const runtime = await pyodideMotorunuYukle();
     runtime.setStdout({ batched: text => { pythonStdout += text + "\n"; } });
     runtime.setStderr({ batched: text => { pythonStdout += "HATA: " + text + "\n"; } });
-    await runtime.runPythonAsync(code);
+    runtime.globals.set("__syntax_user_code", code);
+    await runtime.runPythonAsync("await _syntax_run(__syntax_user_code)");
     const lines = pythonStdout.replace(/\n$/, "").split("\n");
     if (pythonStdout.trim()) lines.forEach(line => konsolaYaz(line, line.startsWith("HATA:") ? "error" : "normal"));
     else konsolaYaz("Program tamamlandı (çıktı üretmedi).", "success");
