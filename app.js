@@ -117,7 +117,7 @@ let audioContext = null;
 let muzikOscillatorlari = [];
 let muzikKazanci = null;
 let muzikZamanlayici = null;
-let muzikNotaIndex = 0;
+let muzikNotaIndex = 0;\nlet pyodide = null;\nlet aktifOkulDersi = 0;
 
 // Daha önce kaydedilmiş ilerlemeyi yükle.
 function yukleDurum() {
@@ -349,12 +349,12 @@ function sayfaAc(sayfa) {
     home: "Genel Bakış",
     learn: "Öğrenme Yolu",
     lesson: "Ders",
-    practice: "Pratik Alanı",
+    practice: "Pratik Alanı",\n    study: "Serbest Çalış",\n    school: "Okul Derslerim",
     achievements: "Başarılar"
   };
 
   document.getElementById("pageName").textContent = isimler[sayfa] || "SYNTAX";
-  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("sidebar").classList.remove("open");\n  if (sayfa === "school") okulDersleriniCiz();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -614,14 +614,117 @@ document.getElementById("profileButton").addEventListener("click", () => {
 
 document.getElementById("checkAnswer").addEventListener("click", cevabiKontrolEt);
 document.getElementById("nextLesson").addEventListener("click", sonrakiDerseGit);
-document.getElementById("runCode").addEventListener("click", () => { koduCalistir(); efektCal("secim"); });
+document.getElementById("runCode").addEventListener("click", () => { pythonKodunuCalistir(); efektCal("secim"); });
 
 document.getElementById("resetCode").addEventListener("click", () => {
   document.getElementById("codeEditor").value = '# İlk kodunu yaz!\nisim = "Dünya"\nprint("Merhaba, " + isim)';
   document.getElementById("codeOutput").textContent = "Kodunu çalıştırdığında sonuç burada görünecek.";
 });
 
-// İlk açılışta sayfayı ve kayıtlı ilerlemeyi hazırla.
+document.getElementById("studyReview").addEventListener("click", konuTekrariBaslat);\ndocument.getElementById("studyQuiz").addEventListener("click", karisikTestBaslat);\n\n// İlk açılışta sayfayı ve kayıtlı ilerlemeyi hazırla.
 sesKontrolleriniKur();
 arayuzuGuncelle();
 ogrenmeYolunuCiz();
+
+async function pyodideMotorunuYukle() {
+  if (pyodide) return pyodide;
+  if (window.pyodideLoadPromise) return window.pyodideLoadPromise;
+  const durumYazisi = document.getElementById("pythonStatus");
+  const buton = document.getElementById("runCode");
+  durumYazisi.textContent = "● Python motoru yükleniyor...";
+  buton.disabled = true;
+  window.pyodideLoadPromise = new Promise((resolve,reject) => {
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+    script.onload = async () => {
+      try {
+        pyodide = await loadPyodide({indexURL:"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/"});
+        pyodide.setStdin({stdin:() => window.prompt("Python input() — bir değer gir:") ?? ""});
+        durumYazisi.textContent = "● Gerçek Python hazır";
+        durumYazisi.classList.add("python-ready");
+        buton.disabled = false;
+        resolve(pyodide);
+      } catch(e) {
+        window.pyodideLoadPromise = null;
+        durumYazisi.textContent = "● Python yüklenemedi";
+        buton.disabled = false;
+        reject(e);
+      }
+    };
+    script.onerror = () => {
+      window.pyodideLoadPromise = null;
+      durumYazisi.textContent = "● İnternet bağlantısını kontrol et";
+      buton.disabled = false;
+      reject(new Error("Python motoru indirilemedi. İnternet bağlantını kontrol et."));
+    };
+    document.head.appendChild(script);
+  });
+  return window.pyodideLoadPromise;
+}
+async function pythonKodunuCalistir() {
+  const kod = document.getElementById("codeEditor").value;
+  const cikti = document.getElementById("codeOutput");
+  const buton = document.getElementById("runCode");
+  buton.disabled = true;
+  cikti.textContent = "Python hazırlanıyor...";
+  try {
+    const motor = await pyodideMotorunuYukle();
+    let sonuc = "";
+    motor.setStdout({batched:(metin) => {sonuc += metin + "\\n";}});
+    motor.setStderr({batched:(metin) => {sonuc += metin + "\\n";}});
+    await motor.runPythonAsync(kod);
+    cikti.textContent = sonuc.trimEnd() || "Program tamamlandı. Ekrana yazdırılacak çıktı yok.";
+    efektCal("tamam");
+  } catch(e) {
+    cikti.textContent = "Python hatası:\\n" + (e.message || String(e));
+    efektCal("yanlis");
+  } finally {buton.disabled = false;}
+}
+function okulDersleriniCiz() {
+  const liste = document.getElementById("schoolCourseList");
+  if (!liste || !window.SYNTAX_SCHOOL) return;
+  liste.innerHTML = "";
+  window.SYNTAX_SCHOOL.forEach((ders,i) => {
+    const b = document.createElement("button");
+    b.className = "school-course-button" + (i===aktifOkulDersi ? " active" : "");
+    b.innerHTML = "<strong>"+ders.baslik+"</strong><small>"+ders.ders+" · "+ders.konular.length+" konu</small>";
+    b.addEventListener("click",()=>{aktifOkulDersi=i;okulDersleriniCiz();});
+    liste.appendChild(b);
+  });
+  const ders = window.SYNTAX_SCHOOL[aktifOkulDersi];
+  const alan = document.getElementById("schoolDetail");
+  alan.innerHTML = "<div class='eyebrow'>"+ders.ders.toLocaleUpperCase("tr-TR")+"</div><h2>"+ders.baslik+"</h2><div class='school-meta'>"+ders.seviye+" · "+ders.sure+" · "+ders.konular.length+" konu</div>";
+  ders.konular.forEach(k => {
+    const section=document.createElement("section");section.className="school-topic";
+    const h=document.createElement("h3");h.textContent=k.baslik;
+    const p=document.createElement("p");p.textContent=k.icerik;section.append(h,p);
+    if(k.kod){const pre=document.createElement("pre");pre.textContent=k.kod;section.appendChild(pre);}
+    alan.appendChild(section);
+  });
+  const kaynak=document.createElement("div");kaynak.className="school-sources";
+  kaynak.innerHTML="<strong>PDF KAYNAKLARI</strong><br>"+ders.kaynaklar.map(k=>"• "+k).join("<br>");
+  alan.appendChild(kaynak);
+  if(ders.sorular && ders.sorular.length){
+    const test=document.createElement("section");test.className="school-quiz";test.innerHTML="<div class='eyebrow'>KENDİNİ DENE</div><h3>Konu testi</h3>";
+    ders.sorular.forEach((q,i)=>{
+      const item=document.createElement("div");item.className="quiz-item";
+      const title=document.createElement("p");title.textContent=(i+1)+". "+q.soru;item.appendChild(title);
+      if(q.kod){const pre=document.createElement("pre");pre.textContent=q.kod;item.appendChild(pre);}
+      const choices=document.createElement("div");choices.className="study-answer";
+      const feedback=document.createElement("div");feedback.className="quiz-feedback";
+      q.secenekler.forEach((s,n)=>{const b=document.createElement("button");b.textContent=s;b.addEventListener("click",()=>{feedback.textContent=(n===q.dogru?"Doğru. ":"Tekrar dene. ")+q.aciklama;feedback.style.color=n===q.dogru?"#8ce0b2":"#e9a1a1";if(n===q.dogru)efektCal("dogru");else efektCal("yanlis");});choices.appendChild(b);});
+      item.append(choices,feedback);test.appendChild(item);
+    });
+    alan.appendChild(test);
+  }
+}
+function konuTekrariBaslat(){
+  const panel=document.getElementById("studyPanel");
+  const konular=[{b:"Print komutu",a:"print() ekrana metin veya değer yazdırır.",k:'print("Merhaba Dünya")'},{b:"Değişkenler",a:"Değişkenler değerleri isimlerle saklar.",k:'isim = "Ada"\\nprint(isim)'},{b:"Veri türleri",a:"int tam sayı, float ondalıklı sayı, str metin, bool mantıksal değer için kullanılır.",k:'yas = 15\\nboy = 1.72\\naktif = True'},{b:"Koşullar",a:"if koşul doğruysa girintili blok çalışır; else alternatif bloktur.",k:'puan = 70\\nif puan >= 50:\\n    print("Geçti")\\nelse:\\n    print("Tekrar dene")'}];
+  let i=0;function draw(){const q=konular[i%konular.length];panel.innerHTML="<div class='eyebrow'>KONU TEKRARI · "+(i+1)+"</div><h3>"+q.b+"</h3><p>"+q.a+"</p><pre class='study-question'>"+q.k+"</pre><button class='secondary-button' id='studyNext'>Sonraki konu →</button>";document.getElementById("studyNext").addEventListener("click",()=>{i++;draw();});}draw();
+}
+function karisikTestBaslat(){
+  const panel=document.getElementById("studyPanel");
+  const pool=dersler.map(d=>({ders:d.baslik,soru:d.soru,kod:d.soruKod||d.ornek,secenekler:d.secenekler,dogru:d.dogru,aciklama:d.aciklamaCevap}));
+  let i=0;function draw(){const q=pool[i%pool.length];panel.innerHTML="<div class='eyebrow'>KARIŞIK TEST · SORU "+(i+1)+"</div><h3>"+q.ders+"</h3><div class='study-question'><p>"+q.soru+"</p><pre>"+q.kod+"</pre><div class='study-answer' id='studyAnswers'></div><p id='studyFeedback'></p></div>";q.secenekler.forEach((s,n)=>{const b=document.createElement("button");b.textContent=s;b.addEventListener("click",()=>{const f=document.getElementById("studyFeedback");f.textContent=(n===q.dogru?"Doğru! ":"Yanlış, tekrar deneyebilirsin. ")+q.aciklama;f.style.color=n===q.dogru?"#8ce0b2":"#e9a1a1";if(n===q.dogru){efektCal("dogru");const next=document.createElement("button");next.className="secondary-button";next.textContent="Sonraki soru →";next.addEventListener("click",()=>{i++;draw();});panel.appendChild(next);}else efektCal("yanlis");});document.getElementById("studyAnswers").appendChild(b);});}draw();
+}
