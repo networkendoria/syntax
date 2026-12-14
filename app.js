@@ -800,14 +800,14 @@ let studyIndex = 0;
 let studyPool = [];
 let studyScore = 0;
 let studyAnswered = false;
-function calismaArayuzunuKur() {
+function calismaArayuzunuKur(mode = "quiz") {
   const panel = document.getElementById("studyPanel");
   if (!panel) return;
   const courses = window.SYNTAX_SCHOOL || [];
   let options = '<option value="all">Tüm konular</option><option value="python">Python temelleri</option>';
   courses.forEach((course, index) => { options += '<option value="school-' + index + '">' + course.baslik + '</option>'; });
   panel.innerHTML = '<div class="study-picker"><label for="studySubject">Çalışma konusu</label><select id="studySubject">' + options + '</select><p>İstediğin kadar soru çöz. Enerji veya günlük soru sınırı yok.</p></div><div class="study-session" id="studySession"><div class="eyebrow">SINIRSIZ ÇALIŞMA</div><h3>Çalışma konunu seç.</h3><p class="muted">Konu tekrarı veya test başlat. İlerlemen bu oturum boyunca takip edilir.</p><button class="primary-button" id="startStudy">Çalışmaya başla →</button></div>';
-  document.getElementById("startStudy").addEventListener("click", calismayiBaslat);
+  document.getElementById("startStudy").addEventListener("click", mode === "review" ? konuTekrariIcerikBaslat : calismayiBaslat);
 }
 function tumCalismaSorulari() {
   const pool = [];
@@ -860,20 +860,32 @@ function studySorusuGoster() {
   });
 }
 function konuTekrariBaslat() {
-  calismaArayuzunuKur();
+  calismaArayuzunuKur("review");
+}
+function konuTekrariIcerikBaslat() {
+  const selected = document.getElementById("studySubject").value;
+  let topics = [];
+  if (selected === "all" || selected === "python") {
+    dersler.forEach(d => topics.push({ baslik:d.baslik, aciklama:d.konu, kod:d.ornek }));
+  }
+  (window.SYNTAX_SCHOOL || []).forEach((course,index) => {
+    if (selected === "all" || selected === "school-" + index) {
+      course.konular.forEach(topic => topics.push({ baslik:course.baslik + " · " + topic.baslik, aciklama:topic.icerik, kod:topic.kod || "Bu konuda kod örneği bulunmuyor." }));
+    }
+  });
   const panel = document.getElementById("studySession");
-  const lessons = dersler.map(d => ({ baslik:d.baslik, aciklama:d.konu, kod:d.ornek }));
+  if (!topics.length) { panel.textContent = "Bu konuda henüz tekrar notu yok."; return; }
   let index = 0;
   function render() {
-    const lesson = lessons[index % lessons.length];
-    panel.innerHTML = '<div class="eyebrow">KONU TEKRARI · ' + (index + 1) + '</div><h3>' + lesson.baslik + '</h3><p></p><pre class="study-code"></pre><button class="primary-button" id="reviewNext">Sonraki konu →</button>';
-    panel.querySelector("p").textContent = lesson.aciklama;
-    panel.querySelector("pre").textContent = lesson.kod;
+    const topic = topics[index % topics.length];
+    panel.innerHTML = '<div class="eyebrow">KONU TEKRARI · ' + (index + 1) + ' / ' + topics.length + '</div><h3></h3><p></p><pre class="study-code"></pre><button class="primary-button" id="reviewNext">Sonraki konu →</button>';
+    panel.querySelector("h3").textContent = topic.baslik;
+    panel.querySelector("p").textContent = topic.aciklama;
+    panel.querySelector("pre").textContent = topic.kod;
     document.getElementById("reviewNext").addEventListener("click", () => { index++; render(); });
   }
   render();
 }
 function karisikTestBaslat() {
-  calismaArayuzunuKur();
-  calismayiBaslat();
+  calismaArayuzunuKur("quiz");
 }
