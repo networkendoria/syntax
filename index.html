@@ -22,7 +22,7 @@
       <div class="side-label">ÇALIŞMA ALANI</div>
       <nav class="side-nav" aria-label="Ana menü">
         <button class="nav-link active" data-page="home"><span class="nav-icon">⌂</span> Genel Bakış</button>
-        <button class="nav-link" data-page="learn"><span class="nav-icon">⌘</span> Öğrenme Yolu</button>
+        <button class="nav-link" data-page="learn"><span class="nav-icon">⌘</span> Öğrenme Yolu</button><button class="nav-link" data-page="study"><span class="nav-icon">✧</span> Serbest Çalış</button><button class="nav-link" data-page="school"><span class="nav-icon">▤</span> Okul Derslerim</button>
         <button class="nav-link" data-page="practice"><span class="nav-icon">⌨</span> Pratik Alanı</button>
         <button class="nav-link" data-page="achievements"><span class="nav-icon">◇</span> Başarılar</button>
       </nav>
@@ -153,15 +153,23 @@
             <textarea id="codeEditor" spellcheck="false" aria-label="Python kod editörü"># İlk kodunu yaz!
 isim = "Dünya"
 print("Merhaba, " + isim)</textarea>
-            <div class="editor-footer"><span>● Hazır</span><button class="run-button" id="runCode">▶ Çalıştır</button></div>
+            <div class="editor-footer"><span id="pythonStatus">● Python motoru hazır değil</span><button class="run-button" id="runCode">▶ Python ile çalıştır</button></div>
             <div class="output-area"><div class="output-title">ÇIKTI <span>⌄</span></div><pre id="codeOutput">Kodunu çalıştırdığında sonuç burada görünecek.</pre></div>
           </div>
           <div class="practice-tip"><span class="eyebrow">GÖREV</span><h3>İlk programını çalıştır</h3><p>Yukarıdaki kodu incele. İsmi değiştirerek çıktının nasıl değiştiğini gör.</p><div class="tip-example"><span>İPUCU</span><code>print("Merhaba!")</code></div><button class="secondary-button full" id="resetCode">Kodu sıfırla</button></div>
         </div>
-        <p class="practice-disclaimer">Not: Bu alan başlangıç seviyesi için hazırlanmış basit bir Python çıktı simülatörüdür. Gerçek Python çalışma ortamı değildir.</p>
+        <p class="practice-disclaimer">Gerçek Python, tarayıcında Pyodide (WebAssembly) ile çalışır. İlk açılışta Python motoru internetten yüklenir; yükleme tamamlanana kadar bekle.</p>
       </section>
 
-      <section class="page" id="achievementsPage">
+      <section class="page" id="studyPage">
+<div class="page-intro"><div class="eyebrow">SINIRSIZ TEKRAR</div><h1>Serbest <span class="gradient-text">çalışma.</span></h1><p class="muted">Enerji sınırı yok. İstediğin kadar konu tekrarla, kendini test et ve öğrendiklerini pekiştir.</p></div>
+<div class="study-banner"><div><span class="eyebrow">KENDİ TEMPO'NDA</span><h2>Bugün ne kadar çalışmak istersen o kadar.</h2><p>Burada bekleme süresi veya enerji sistemi yok. Yanlış cevap verirsen tekrar deneyebilirsin.</p></div><span class="study-infinity">∞</span></div>
+<div class="section-heading"><div><span class="eyebrow">ÇALIŞMA MODLARI</span><h2>Bir çalışma seç</h2></div></div>
+<div class="study-mode-grid"><button class="study-mode-card" id="studyReview"><span>↻</span><strong>Konu tekrarı</strong><small>Python konularını yeniden oku.</small></button><button class="study-mode-card" id="studyQuiz"><span>✦</span><strong>Karışık test</strong><small>Sorularla kendini dene.</small></button><button class="study-mode-card" data-go="practice"><span>⌨</span><strong>Kod yaz</strong><small>Gerçek Python editörünü aç.</small></button></div>
+<div class="study-panel" id="studyPanel"><div class="eyebrow">BAŞLAMAK İÇİN</div><h3>Çalışma modu seç</h3><p class="muted">Tamamlamak için enerji harcamazsın.</p></div></section>
+<section class="page" id="schoolPage">
+<div class="page-intro"><div class="eyebrow">KİŞİSEL DERS ARŞİVİ</div><h1>Okul <span class="gradient-text">derslerim.</span></h1><p class="muted">Gönderdiğin PDF notlarından konu konu hazırlandı. Kaynak dosyaları her dersin altında görebilirsin.</p></div>
+<div class="school-layout"><div class="school-course-list" id="schoolCourseList"></div><article class="school-detail" id="schoolDetail"><div class="eyebrow">DERSİNİ SEÇ</div><h2>Notlarını aç</h2><p class="muted">Bir ders seçerek konu anlatımlarına ve kaynaklı testlere ulaş.</p></article></div></section><section class="page" id="achievementsPage">
         <div class="page-intro"><div class="eyebrow">İLERLEMENİ GÖR</div><h1>Başarıların<span class="gradient-text">.</span></h1><p class="muted">Attığın her adım burada yerini alır.</p></div>
         <div class="achievement-summary"><div class="achievement-big">✧</div><div><span class="eyebrow">TOPLAM DENEYİM</span><h2 id="achievementXp">0 XP</h2><p class="muted">Öğrenmeye devam ettikçe yeni başarılar açılır.</p></div></div>
         <div class="section-heading"><div><span class="eyebrow">KOLEKSİYON</span><h2>Rozetler</h2></div></div>
