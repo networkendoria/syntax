@@ -14,6 +14,9 @@ SYNTAX, yazılım öğrenmeye yeni başlayan kişilerin konuları küçük dersl
 - Başarı rozetleri
 - Başlangıç seviyesinde Python çıktı simülatörü
 - Türkçe kullanıcı arayüzü
+- Açılıp kapatılabilen kısa ses efektleri
+- İsteğe bağlı, düşük seviyeli fon müziği ve ses seviyesi kontrolü
+- Sorularda soruyla doğrudan ilgili, eksiksiz Python kod örneği
 
 ## Projeyi çalıştırma
 
@@ -33,7 +36,7 @@ syntax/
 └── README.md
 ```
 
-## Önemli teknik not
+## Ses sistemi\n\nSes efektleri ve fon müziği tarayıcının Web Audio API özelliğiyle üretilir; harici ses dosyası veya ek paket gerekmez. Tarayıcıların otomatik ses başlatma kısıtlamaları nedeniyle ses ve müzik kullanıcı tarafından açılır.\n\n## Önemli teknik not
 
 Pratik alanındaki editör, başlangıç seviyesinde birkaç Python örneğinin çıktısını göstermek için hazırlanmış küçük bir simülatördür. Gerçek bir Python yorumlayıcısı değildir ve girilen kodları sunucuda çalıştırmaz. Gerçek kod çalıştırma özelliği ilerleyen sürümlerde güvenli ve izole bir çalışma ortamıyla eklenebilir.
 
@@ -46,6 +49,8 @@ Kullanıcı ilerlemesi şu an yalnızca kullanılan tarayıcının `localStorage
 - [x] XP ve ders ilerlemesi
 - [x] Başarı rozetleri
 - [x] Basit pratik alanı
+- [x] İsteğe bağlı ses efektleri ve fon müziği
+- [x] Kod örneği gösteren daha açık ders soruları
 - [ ] Gerçek Python çalışma ortamı
 - [ ] Kullanıcı hesabı ve bulut kayıt sistemi
 - [ ] Yeni öğrenme yolları (JavaScript, HTML ve CSS)
