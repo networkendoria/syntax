@@ -119,7 +119,7 @@
       if(data.type==="init"){try{await boot();}catch(error){self.postMessage({type:"fatal",message:error.message||String(error)});}return;}
       if(data.type==="run"&&pyodide){
         try{
-          try { pyodide.FS.rmdir("/home/pyodide/syntax_project"); } catch (ignored) {}
+          await pyodide.runPythonAsync("import shutil\nshutil.rmtree('/home/pyodide/syntax_project', ignore_errors=True)");
           pyodide.FS.mkdirTree("/home/pyodide/syntax_project");
           for(const [path,content] of Object.entries(data.files||{})){
             const clean=path.replace(/^\/+/, "");if(!clean||clean.includes(".."))continue;
