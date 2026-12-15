@@ -9,7 +9,7 @@ SYNTAX; yazılım öğrenme dersleri, sınırsız pratik, okul notları ve taray
 - Telefon, tablet ve masaüstü uyumlu arayüz
 - Python başlangıç öğrenme yolu ve XP ilerlemesi
 - Serbest Çalış: konu tekrarı ve seçilebilir testler, enerji sınırı olmadan
-- Okul Derslerim: yüklenen PDF notlarından hazırlanmış konu alanları ve testler
+- Okul Derslerim: yüklenen PDF notlarından hazırlanmış konu alanları ve testler (her doğru cevap bir kez 5 XP)
 - CodeMirror tabanlı Python editörü: sözdizimi renklendirme, satır numaraları, otomatik parantez ve girinti
 - Pyodide ile tarayıcı içinde gerçek Python kodu çalıştırma
 - Ayrı konsol alanı, hata/çıktı görünümü ve `input()` için konsol giriş satırı
@@ -43,6 +43,8 @@ Ses efektleri ve fon müziği Web Audio API ile üretilir. Tarayıcıların otom
 - Pyodide, masaüstü PyCharm'ın debugger, proje yönetimi ve tüm yerel Python paketleri özelliklerini sağlamaz.
 - İlk açılışta CodeMirror ve Pyodide için internet gerekir.
 - Kullanıcı ilerlemesi şu anda yalnızca aynı tarayıcıdaki localStorage alanında tutulur; hesap ve bulut eşitleme yoktur.
+- Python kodu ana tarayıcı iş parçacığında çalışır; sonsuz döngü (`while True:`) sayfayı dondurur, sayfayı yenilemek gerekir.
+- `input()` üst düzeyde konsol kutusunu kullanır; fonksiyon içindeki `input()` tarayıcı penceresiyle (prompt) sorulur.
 - Bazı Android tarayıcıları arka plana alındığında ses oynatımını duraklatabilir.
 
 ## Sonraki geliştirmeler

@@ -93,3 +93,6 @@
 #codeEditor{width:100%;min-height:300px;display:block;box-sizing:border-box;padding:16px;background:#10121b;color:#e1e4ed;border:0;outline:0;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
 .ide-actions button,.console-input-row button,.study-answer button{touch-action:manipulation}
 @media(max-width:560px){#codeEditor{min-height:260px;font-size:12px}.CodeMirror{max-width:100%}}
+.console-line.prompt{color:#e6d9a8}
+.answer-option.wrong{cursor:not-allowed;opacity:.8}
+.study-answer .primary-button,.study-answer .secondary-button{padding:10px 14px}
