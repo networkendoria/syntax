@@ -86,8 +86,10 @@
     if(!window.JSZip){alert("ZIP aracı yüklenemedi.");return;}if(file.size>5*1024*1024){alert("En fazla 5 MB ZIP içe aktarılabilir.");event.target.value="";return;}
     try{
       const zip=await JSZip.loadAsync(file),files={},entries=Object.values(zip.files).filter(x=>!x.dir);if(entries.length>40)throw new Error("En fazla 40 dosya içe aktarılabilir.");
+      const firstParts=entries.map(x=>x.name.split("/"));
+      const commonRoot=firstParts.length&&firstParts.every(parts=>parts.length>1&&parts[0]===firstParts[0][0])?firstParts[0][0]:null;
       for(const entry of entries){
-        const bits=entry.name.split("/"),path=bits.length>1?bits.slice(1).join("/"):bits[0];
+        const bits=entry.name.split("/"),path=commonRoot?bits.slice(1).join("/"):entry.name;
         if(!path||path.includes("..")||path.startsWith(".")||path.startsWith("/"))continue;
         if(!/\.(py|txt|md|json|csv|html|css|js|toml|ini|cfg)$/i.test(path))continue;
         files[path]=await entry.async("string");
@@ -144,10 +146,10 @@
     $("pythonStatus").textContent="● Python 3 indiriliyor…";$("workspaceRuntimeStatus").textContent="CPython motoru indiriliyor…";
     pendingWorkerStart=new Promise((resolve,reject)=>{
       try{
-        const url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
+        const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(workerUrl);
         worker.onmessage=event=>{
           const d=event.data||{};
-          if(d.type==="ready"){workerReady=true;$("pythonStatus").textContent="● Python "+d.python+" hazır";$("pythonStatus").classList.add("python-ready");$("workspaceRuntimeStatus").textContent="Python "+d.python+" hazır";consoleWrite("Python "+d.python+" çalışma ortamı hazır.","success");resolve();}
+          if(d.type==="ready"){URL.revokeObjectURL(workerUrl);workerReady=true;$("pythonStatus").textContent="● Python "+d.python+" hazır";$("pythonStatus").classList.add("python-ready");$("workspaceRuntimeStatus").textContent="Python "+d.python+" hazır";consoleWrite("Python "+d.python+" çalışma ortamı hazır.","success");resolve();}
           else if(d.type==="fatal"){$("pythonStatus").textContent="● Python yüklenemedi";$("workspaceRuntimeStatus").textContent="Yükleme hatası";reject(new Error(d.message));}
           else if(d.type==="stdout")consoleWrite(d.text);
           else if(d.type==="stderr")consoleWrite(d.text,"error");
@@ -157,7 +159,7 @@
           else if(d.type==="install-done"){consoleWrite("Paket kuruldu: "+d.package,"success");$("consoleState").textContent="Hazır";}
           else if(d.type==="install-error"){consoleWrite("Paket kurulamadı: "+d.message,"error");$("consoleState").textContent="Paket hatası";}
         };
-        worker.onerror=event=>{running=false;$("runCode").disabled=false;$("consoleState").textContent="Çalışma hatası";consoleWrite(event.message||"Python worker hatası","error");reject(new Error(event.message||"Worker failed"));};
+        worker.onerror=event=>{URL.revokeObjectURL(workerUrl);running=false;$("runCode").disabled=false;$("consoleState").textContent="Çalışma hatası";consoleWrite(event.message||"Python worker hatası","error");reject(new Error(event.message||"Worker failed"));};
         worker.postMessage({type:"init"});
       }catch(error){reject(error);}
     }).finally(()=>{pendingWorkerStart=null;});
