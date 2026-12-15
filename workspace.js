@@ -70,8 +70,17 @@
     p.files[name]=p.files[activeFile];delete p.files[activeFile];activeFile=name;saveProjects();renderFiles();openFile(name);
   }
   function deleteFile(){
-    const p=activeProject();if(activeFile==="main.py"){alert("main.py giriş dosyası silinemez.");return;}
-    if(!confirm(activeFile+" dosyasını silmek istiyor musun?"))return;delete p.files[activeFile];activeFile="main.py";saveProjects();renderFiles();openFile(activeFile);
+    const p=activeProject();
+    if(activeFile==="main.py"){alert("main.py giriş dosyası silinemez.");return;}
+    if(!confirm(activeFile+" dosyasını silmek istiyor musun?"))return;
+    // Silinen dosyanın editörde kalan içeriğinin main.py üzerine yazılmasını önle.
+    delete p.files[activeFile];
+    activeFile="main.py";
+    const mainCode=p.files[activeFile]||DEFAULT_CODE;
+    if(editor)editor.setValue(mainCode);else $("codeEditor").value=mainCode;
+    $("openFileName").textContent=activeFile;
+    renderFiles();
+    saveProjects();
   }
   async function downloadProject(){
     if(!window.JSZip){alert("ZIP aracı yüklenemedi. Sayfayı internet bağlantısıyla yenile.");return;}
@@ -129,7 +138,7 @@
             pyodide.FS.mkdirTree(full.split("/").slice(0,-1).join("/"));pyodide.FS.writeFile(full,content);
           }
           pyodide.globals.set("__syntax_filename",data.filename||"main.py");
-          await pyodide.runPythonAsync("os.chdir('/home/pyodide/syntax_project')\nif os.getcwd() not in sys.path: sys.path.insert(0, os.getcwd())\nimport importlib\nimportlib.invalidate_caches()\nsource = open(__syntax_filename, encoding='utf-8').read()");
+          await pyodide.runPythonAsync("os.chdir('/home/pyodide/syntax_project')\nif os.getcwd() not in sys.path: sys.path.insert(0, os.getcwd())\nimport importlib\nimportlib.invalidate_caches()\n# Önceki çalıştırmadan bellekte kalan proje modüllerini temizle.\nfor _name, _module in list(sys.modules.items()):\n    _file = getattr(_module, '__file__', None)\n    if _file and _file.startswith('/home/pyodide/syntax_project/'):\n        del sys.modules[_name]\nsource = open(__syntax_filename, encoding='utf-8').read()");
           await pyodide.loadPackagesFromImports(pyodide.globals.get("source"));
           await pyodide.runPythonAsync("await _syntax_run(source, __syntax_filename)");
           self.postMessage({type:"done",code:0});
