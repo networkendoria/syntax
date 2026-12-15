@@ -1,58 +1,45 @@
 # SYNTAX
 
-**Kodlamayı öğrenmenin yeni yolu.**
+SYNTAX is a Turkish, mobile-friendly coding-learning website with a project-based Python workspace.
 
-SYNTAX; yazılım öğrenme dersleri, sınırsız pratik, okul notları ve tarayıcı içinde Python çalışma alanı sunan mobil uyumlu bir eğitim projesidir.
+## Python workspace
 
-## Özellikler
+- CPython compiled to WebAssembly through Pyodide, loaded on first run in a dedicated Web Worker.
+- CodeMirror Python editor with syntax highlighting, line numbers, indentation and bracket completion.
+- Separate terminal output and interactive `input()` prompt for top-level script input calls.
+- Multiple projects and files, with local browser storage.
+- Create, rename, delete and switch project files.
+- Download a complete project as ZIP and import a ZIP project.
+- Install compatible PyPI packages through `micropip`; common Pyodide-supported imports are loaded automatically.
+- Stop a running Python worker and restart it on the next run.
+- Files in the active project are mounted into the Pyodide virtual filesystem before execution.
 
-- Telefon, tablet ve masaüstü uyumlu arayüz
-- Python başlangıç öğrenme yolu ve XP ilerlemesi
-- Serbest Çalış: konu tekrarı ve seçilebilir testler, enerji sınırı olmadan
-- Okul Derslerim: yüklenen PDF notlarından hazırlanmış konu alanları ve testler
-- CodeMirror tabanlı Python editörü: sözdizimi renklendirme, satır numaraları, otomatik parantez ve girinti
-- Pyodide ile tarayıcı içinde gerçek Python kodu çalıştırma
-- Ayrı konsol alanı, hata/çıktı görünümü ve `input()` için konsol giriş satırı
-- Web Audio API ile açılıp kapatılabilen ses efektleri ve fon müziği
-- Tarayıcıda yerel ilerleme kaydı
+## Runtime architecture and limits
 
-## Çalıştırma
+GitHub Pages serves static files; it does not run a server-side Python process. SYNTAX therefore downloads the Pyodide CPython/WebAssembly runtime into the browser and executes code locally in a Web Worker. This is actual CPython-based Python execution, not a JavaScript output simulator, but it is not a full desktop installation of Python or PyCharm. Some native operating-system features, packages requiring unsupported native extensions, sockets, threading and multiprocessing are unavailable or restricted by WebAssembly/browser limits.
 
-1. Depoyu GitHub Pages ile yayınla veya `index.html` dosyasını bir web sunucusunda aç.
-2. İlk Python çalıştırmasında Pyodide indirilir. CodeMirror ve Pyodide CDN kaynakları nedeniyle internet bağlantısı gerekir.
-3. Python sayfasında kodu yazıp **Çalıştır** düğmesine bas. Masaüstünde Ctrl+Enter kısayolu da kullanılabilir.
-4. `input("Adın: ")` gibi girişler için konsolun altındaki kutuya yanıt yazıp Gönder'e bas.
+The first run needs an internet connection to download the runtime. The editor, ZIP tools and runtime are also loaded from pinned CDN versions. Project files are saved in the current browser's local storage; clearing browser data or changing browsers does not sync them. Export ZIP files to keep backups.
 
-## Python çalışma ortamı hakkında
+The interactive `input()` flow is designed for ordinary top-level script input calls. It is not a complete terminal/PTY implementation, and `input()` inside synchronous user-defined functions is not currently supported by the asynchronous browser input bridge.
 
-Kodlar Pyodide kullanılarak tarayıcı içinde WebAssembly üzerinden çalıştırılır; SYNTAX sunucusuna gönderilmez. Bu, standart Python yorumlayıcısına yakın gerçek bir Python çalışma ortamıdır, ancak masaüstü PyCharm'ın tamamı değildir. İşletim sistemi erişimi, yerel dosya sistemi ve bazı yerel paketler farklı veya kısıtlı olabilir. İlk yükleme cihaz ve bağlantı hızına göre zaman alabilir.
+## Learning areas
 
-## Dosyalar
+- Python beginner lessons and XP progress.
+- Unlimited study sessions with topic review and quizzes.
+- School topics derived from the PDFs provided for the project.
 
-- `index.html`: sayfa yapısı
-- `styles.css`: responsive tasarım
-- `app.js`: etkileşimler, ses, Python çalıştırma ve pratik
-- `school-data.js`: PDF tabanlı ders içerikleri
+## Run locally
 
-## Ses
+Serve this folder over HTTP (for example, with any static web server) or publish it through GitHub Pages. Opening as a `file://` URL may prevent browser workers and runtime loading from working correctly.
 
-Ses efektleri ve fon müziği Web Audio API ile üretilir. Tarayıcıların otomatik ses kısıtlamaları nedeniyle ses ve müzik düğmelerine kullanıcı dokunmalıdır. Ses seviyesi müzik kaydırıcısından ayarlanır.
+## Files
 
-## Bilinen sınırlar
+- `index.html` — application layout
+- `styles.css` — responsive UI
+- `app.js` — learning path, progress, sound and school sections
+- `workspace.js` — Python IDE, project/file management, Web Worker runtime and ZIP import/export
+- `school-data.js` — school lesson data
 
-- Pyodide, masaüstü PyCharm'ın debugger, proje yönetimi ve tüm yerel Python paketleri özelliklerini sağlamaz.
-- İlk açılışta CodeMirror ve Pyodide için internet gerekir.
-- Kullanıcı ilerlemesi şu anda yalnızca aynı tarayıcıdaki localStorage alanında tutulur; hesap ve bulut eşitleme yoktur.
-- Bazı Android tarayıcıları arka plana alındığında ses oynatımını duraklatabilir.
+## Hosting note
 
-## Sonraki geliştirmeler
-
-- Dosya sekmeleri ve birden fazla Python dosyası
-- Hata satırına gitme ve daha ayrıntılı çalışma geçmişi
-- Dersler için daha fazla soru ve konu bazlı ilerleme
-- Kullanıcı hesabı ve bulut senkronizasyonu
-- JavaScript, HTML ve CSS öğrenme yolları
-
----
-
-**SYNTAX** · Merak et. Öğren. Üret.
+For a server-managed, native Python service with full operating-system access, a separate Python backend must be deployed on a Python-capable host and connected to this frontend through an API. GitHub Pages alone cannot provide that backend.
