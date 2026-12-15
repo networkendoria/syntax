@@ -110,7 +110,7 @@
       pyodide.setStdout({ batched:text => self.postMessage({type:"stdout",text}) });
       pyodide.setStderr({ batched:text => self.postMessage({type:"stderr",text}) });
       pyodide.registerJsModule("syntax_host",{send_input:self.sendInput});
-      await pyodide.runPythonAsync("import ast, os, sys\nfrom js import syntax_host\nasync def _syntax_input(prompt=''):\n    if prompt: print(prompt, end='')\n    return str(await syntax_host.send_input(prompt))\nclass _SyntaxInputTransformer(ast.NodeTransformer):\n    def visit_Call(self, node):\n        self.generic_visit(node)\n        if isinstance(node.func, ast.Name) and node.func.id == 'input':\n            return ast.copy_location(ast.Await(ast.Call(ast.Name('_syntax_input', ast.Load()), node.args, node.keywords)), node)\n        return node\nasync def _syntax_run(source, filename):\n    tree = _SyntaxInputTransformer().visit(ast.parse(source, filename=filename))\n    ast.fix_missing_locations(tree)\n    code = compile(tree, filename, 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)\n    result = eval(code, globals())\n    if result is not None: await result");
+      await pyodide.runPythonAsync("import ast, os, sys\nfrom js import syntax_host\nasync def _syntax_input(prompt=''):\n    if prompt: print(prompt, end='')\n    return str(await syntax_host.send_input(prompt))\nclass _SyntaxInputTransformer(ast.NodeTransformer):\n    def visit_Call(self, node):\n        self.generic_visit(node)\n        if isinstance(node.func, ast.Name) and node.func.id == 'input':\n            return ast.copy_location(ast.Await(ast.Call(ast.Name('_syntax_input', ast.Load()), node.args, node.keywords)), node)\n        return node\nasync def _syntax_run(source, filename):\n    tree = _SyntaxInputTransformer().visit(ast.parse(source, filename=filename))\n    ast.fix_missing_locations(tree)\n    code = compile(tree, filename, 'exec', flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)\n    namespace = {'__name__': '__main__', '__file__': os.path.abspath(filename), '_syntax_input': _syntax_input}\n    result = eval(code, namespace)\n    if result is not None: await result");
       self.postMessage({type:"ready",python:pyodide.runPython("import sys; sys.version.split()[0]")});
     }
     self.onmessage = async event => {
@@ -119,6 +119,7 @@
       if(data.type==="init"){try{await boot();}catch(error){self.postMessage({type:"fatal",message:error.message||String(error)});}return;}
       if(data.type==="run"&&pyodide){
         try{
+          try { pyodide.FS.rmdir("/home/pyodide/syntax_project"); } catch (ignored) {}
           pyodide.FS.mkdirTree("/home/pyodide/syntax_project");
           for(const [path,content] of Object.entries(data.files||{})){
             const clean=path.replace(/^\/+/, "");if(!clean||clean.includes(".."))continue;
@@ -126,7 +127,9 @@
             pyodide.FS.mkdirTree(full.split("/").slice(0,-1).join("/"));pyodide.FS.writeFile(full,content);
           }
           pyodide.globals.set("__syntax_filename",data.filename||"main.py");
-          await pyodide.runPythonAsync("os.chdir('/home/pyodide/syntax_project')\nif os.getcwd() not in sys.path: sys.path.insert(0, os.getcwd())\nsource = open(__syntax_filename, encoding='utf-8').read()\nawait _syntax_run(source, __syntax_filename)");
+          await pyodide.runPythonAsync("os.chdir('/home/pyodide/syntax_project')\nif os.getcwd() not in sys.path: sys.path.insert(0, os.getcwd())\nimport importlib\nimportlib.invalidate_caches()\nsource = open(__syntax_filename, encoding='utf-8').read()");
+          await pyodide.loadPackagesFromImports(pyodide.globals.get("source"));
+          await pyodide.runPythonAsync("await _syntax_run(source, __syntax_filename)");
           self.postMessage({type:"done",code:0});
         }catch(error){self.postMessage({type:"python-error",message:error.message||String(error)});self.postMessage({type:"done",code:1});}
       }
