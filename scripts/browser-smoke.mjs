@@ -106,7 +106,7 @@ try {
   const inputCodeSet = await page.evaluate(() => {
     const wrapper = document.querySelector(".CodeMirror");
     if (wrapper?.CodeMirror) {
-      wrapper.CodeMirror.setValue('isim = input("Adın? ")\\nprint("Merhaba, " + isim)');
+      wrapper.CodeMirror.setValue('isim = input("Adın? ")\nprint("Merhaba, " + isim)');
       return true;
     }
     return false;
@@ -139,7 +139,7 @@ try {
 
   const zipBase64 = await page.evaluate(async () => {
     const zip = new JSZip();
-    zip.file("Imported/main.py", 'print("ZIP_OK")\\n');
+    zip.file("Imported/main.py", 'print("ZIP_OK")\n');
     return await zip.generateAsync({ type: "base64" });
   });
   await page.locator("#importProject").setInputFiles({
