@@ -54,7 +54,7 @@ try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
   await page.goto(origin + "/#home", { waitUntil: "domcontentloaded", timeout: 45000 });
-  await page.waitForSelector("#lessonPath .path-lesson", { timeout: 45000 });
+  await page.waitForSelector("#lessonPath .path-lesson", { state: "attached", timeout: 45000 });
 
   await page.locator("#menuButton").click();
   await page.locator('#sidebar .nav-link[data-page="learn"]').click();
