@@ -11,8 +11,9 @@ permissions:
 
 jobs:
   validate:
-    name: Static validation
+    name: Static and browser validation
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Kaynak kodunu al
         uses: actions/checkout@v4
@@ -28,3 +29,9 @@ jobs:
           node --check sw.js
       - name: Site bütünlüğünü kontrol et
         run: node scripts/validate.mjs
+      - name: Playwright kur
+        run: npm install --no-save --no-package-lock playwright
+      - name: Chromium kur
+        run: npx playwright install --with-deps chromium
+      - name: Gerçek tarayıcı akışlarını test et
+        run: node scripts/browser-smoke.mjs
