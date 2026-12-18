@@ -28,6 +28,17 @@ The interactive `input()` flow is designed for ordinary top-level script input c
 - Unlimited study sessions with topic review and quizzes.
 - School topics derived from the PDFs provided for the project.
 
+
+## Install as an app
+
+The site includes a web app manifest, an application icon and a service worker. On supported browsers, use the **SYNTAX'i yükle** control when it appears. On iPhone/iPad, use the browser's Share menu and choose **Add to Home Screen**.
+
+The service worker caches the app shell after the first successful online visit. This is not a complete offline IDE: CodeMirror, JSZip and the Pyodide runtime are delivered by external CDNs, so their first load and Python startup still require an internet connection. The browser can keep the cached site shell available offline, but offline Python execution is not guaranteed.
+
+## Navigation
+
+Main sections are addressable with URL hashes such as `#learn`, `#practice`, `#school` and `#achievements`. Browser back/forward navigation is supported.
+
 ## Run locally
 
 Serve this folder over HTTP (for example, with any static web server) or publish it through GitHub Pages. Opening as a `file://` URL may prevent browser workers and runtime loading from working correctly.
@@ -39,6 +50,9 @@ Serve this folder over HTTP (for example, with any static web server) or publish
 - `app.js` — learning path, progress, sound and school sections
 - `workspace.js` — Python IDE, project/file management, Web Worker runtime and ZIP import/export
 - `school-data.js` — school lesson data
+- `manifest.json` — installable web app metadata
+- `sw.js` — offline app-shell cache
+- `assets/syntax-icon.svg` — application icon
 
 ## Hosting note
 
