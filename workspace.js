@@ -36,17 +36,22 @@
     });
     $("activeProjectName").textContent=p.name;$("openFileName").textContent=activeFile;
   }
-  function syncEditorToProject(){if(!editor)return;const p=activeProject();p.files[activeFile]=editor.getValue();p.updatedAt=Date.now();saveProjects();}
+  function syncEditorToProject(){const p=activeProject();p.files[activeFile]=editor?editor.getValue():$("codeEditor").value;p.updatedAt=Date.now();saveProjects();}
   function openFile(file){
     syncEditorToProject();const p=activeProject();if(!(file in p.files))return;activeFile=file;
     if(editor)editor.setValue(p.files[file]);else $("codeEditor").value=p.files[file];
     $("openFileName").textContent=file;renderFiles();$("fileSavedState").textContent="Kaydedildi";if(editor)editor.refresh();
   }
   function initializeEditor(){
-    if(editor||!window.CodeMirror)return;
-    editor=CodeMirror.fromTextArea($("codeEditor"),{mode:"python",theme:"dracula",lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,autoCloseBrackets:true,matchBrackets:true,lineWrapping:false,viewportMargin:Infinity,extraKeys:{"Ctrl-Enter":runPython,"Cmd-Enter":runPython}});
-    editor.setSize("100%","min(56vh, 540px)");
-    editor.on("change",()=>{$("fileSavedState").textContent="Kaydediliyor…";clearTimeout(editor._saveTimer);editor._saveTimer=setTimeout(syncEditorToProject,250);});
+    if(editor)return;
+    if(window.CodeMirror){
+      editor=CodeMirror.fromTextArea($("codeEditor"),{mode:"python",theme:"dracula",lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,autoCloseBrackets:true,matchBrackets:true,lineWrapping:false,viewportMargin:Infinity,extraKeys:{"Ctrl-Enter":runPython,"Cmd-Enter":runPython}});
+      editor.setSize("100%","min(56vh, 540px)");
+      editor.on("change",()=>{$("fileSavedState").textContent="Kaydediliyor…";clearTimeout(editor._saveTimer);editor._saveTimer=setTimeout(syncEditorToProject,250);});
+    }else{
+      $("pythonStatus").textContent="● Basit editör modu";
+      $("codeEditor").addEventListener("input",()=>{$("fileSavedState").textContent="Kaydediliyor…";clearTimeout($("codeEditor")._saveTimer);$("codeEditor")._saveTimer=setTimeout(syncEditorToProject,250);});
+    }
     openFile(activeFile);
   }
   function switchProject(id){
@@ -97,11 +102,15 @@
       const zip=await JSZip.loadAsync(file),files={},entries=Object.values(zip.files).filter(x=>!x.dir);if(entries.length>40)throw new Error("En fazla 40 dosya içe aktarılabilir.");
       const firstParts=entries.map(x=>x.name.split("/"));
       const commonRoot=firstParts.length&&firstParts.every(parts=>parts.length>1&&parts[0]===firstParts[0][0])?firstParts[0][0]:null;
+      let extractedBytes=0;
       for(const entry of entries){
         const bits=entry.name.split("/"),path=commonRoot?bits.slice(1).join("/"):entry.name;
-        if(!path||path.includes("..")||path.startsWith(".")||path.startsWith("/"))continue;
+        if(!path||path.startsWith("/")||path.split("/").some(part=>!part||part==="."||part===".."||part.startsWith(".")))continue;
         if(!/\.(py|txt|md|json|csv|html|css|js|toml|ini|cfg)$/i.test(path))continue;
-        files[path]=await entry.async("string");
+        const content=await entry.async("string");
+        extractedBytes+=new TextEncoder().encode(content).length;
+        if(extractedBytes>5*1024*1024)throw new Error("ZIP dosyalarının açılmış toplam boyutu 5 MB sınırını aşıyor.");
+        files[path]=content;
       }
       if(!Object.keys(files).length)throw new Error("ZIP içinde desteklenen dosya yok.");
       if(!files["main.py"])files["main.py"]="# Proje giriş dosyası\n";
