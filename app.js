@@ -671,7 +671,7 @@ function okulDersleriniCiz() {
     const b = document.createElement("button");
     b.className = "school-course-button" + (i===aktifOkulDersi ? " active" : "");
     b.innerHTML = "<strong>"+ders.baslik+"</strong><small>"+ders.ders+" · "+ders.konular.length+" konu</small>";
-    b.addEventListener("click",()=>{aktifOkulDersi=i;okulDersleriniCiz();});
+    b.addEventListener("click",()=>{aktifOkulDersi=i;okulDersleriniCiz();if(window.matchMedia&&window.matchMedia("(max-width: 800px)").matches)document.getElementById("schoolDetail").scrollIntoView({behavior:"smooth",block:"start"});});
     liste.appendChild(b);
   });
   const ders = window.SYNTAX_SCHOOL[aktifOkulDersi];
@@ -808,6 +808,7 @@ function studySorusuGoster() {
 }
 function konuTekrariBaslat() {
   calismaArayuzunuKur("review");
+  document.getElementById("studyPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function konuTekrariIcerikBaslat() {
   const selected = document.getElementById("studySubject").value;
@@ -838,4 +839,5 @@ function konuTekrariIcerikBaslat() {
 }
 function karisikTestBaslat() {
   calismaArayuzunuKur("quiz");
+  document.getElementById("studyPanel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
