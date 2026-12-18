@@ -5,6 +5,7 @@
   const DEFAULT_CODE = '# SYNTAX ile ilk Python programın\nisim = "Dünya"\nprint("Merhaba, " + isim)\n';
   let projects = [], activeProjectId = null, activeFile = "main.py", editor = null;
   let worker = null, workerReady = false, running = false, pendingWorkerStart = null;
+  let cancelPendingWorkerStart = null, runRequestId = 0;
   const $ = id => document.getElementById(id);
   const safeName = name => String(name || "").trim().replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, "-").slice(0, 48);
   function makeProject(name) {
@@ -107,6 +108,9 @@
         const bits=entry.name.split("/"),path=commonRoot?bits.slice(1).join("/"):entry.name;
         if(!path||path.startsWith("/")||path.split("/").some(part=>!part||part==="."||part===".."||part.startsWith(".")))continue;
         if(!/\.(py|txt|md|json|csv|html|css|js|toml|ini|cfg)$/i.test(path))continue;
+        if(path.length>240)throw new Error("ZIP içinde çok uzun bir dosya yolu var.");
+        const declaredSize=Number(entry._data&&entry._data.uncompressedSize);
+        if(Number.isFinite(declaredSize)&&declaredSize>5*1024*1024-extractedBytes)throw new Error("ZIP dosyalarının açılmış toplam boyutu 5 MB sınırını aşıyor.");
         const content=await entry.async("string");
         extractedBytes+=new TextEncoder().encode(content).length;
         if(extractedBytes>5*1024*1024)throw new Error("ZIP dosyalarının açılmış toplam boyutu 5 MB sınırını aşıyor.");
@@ -160,34 +164,120 @@
     };
   `;
   function ensureWorker(){
-    if(worker&&workerReady)return Promise.resolve();if(pendingWorkerStart)return pendingWorkerStart;
-    $("pythonStatus").textContent="● Python 3 indiriliyor…";$("workspaceRuntimeStatus").textContent="CPython motoru indiriliyor…";
-    pendingWorkerStart=new Promise((resolve,reject)=>{
+    if(worker&&workerReady)return Promise.resolve();
+    if(pendingWorkerStart)return pendingWorkerStart;
+    $("pythonStatus").textContent="● Python 3 indiriliyor…";
+    $("workspaceRuntimeStatus").textContent="CPython motoru indiriliyor…";
+
+    let localWorker=null,workerUrl=null,settled=false,rejectStart=null,startPromise=null,cancelStart=null;
+    const failStart=(error)=>{
+      if(settled)return;
+      settled=true;
+      if(workerUrl){URL.revokeObjectURL(workerUrl);workerUrl=null;}
+      if(localWorker){localWorker.terminate();}
+      if(worker===localWorker){worker=null;workerReady=false;}
+      if(cancelPendingWorkerStart===cancelStart)cancelPendingWorkerStart=null;
+      if(rejectStart)rejectStart(error instanceof Error?error:new Error(String(error)));
+    };
+    cancelStart=()=>failStart(new Error("Python başlatma işlemi durduruldu."));
+
+    startPromise=new Promise((resolve,reject)=>{
+      rejectStart=reject;
+      cancelPendingWorkerStart=cancelStart;
       try{
-        const workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(workerUrl);
-        worker.onmessage=event=>{
+        workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));
+        localWorker=new Worker(workerUrl);
+        worker=localWorker;
+        localWorker.onmessage=event=>{
+          if(worker!==localWorker)return;
           const d=event.data||{};
-          if(d.type==="ready"){URL.revokeObjectURL(workerUrl);workerReady=true;$("pythonStatus").textContent="● Python "+d.python+" hazır";$("pythonStatus").classList.add("python-ready");$("workspaceRuntimeStatus").textContent="Python "+d.python+" hazır";consoleWrite("Python "+d.python+" çalışma ortamı hazır.","success");resolve();}
-          else if(d.type==="fatal"){$("pythonStatus").textContent="● Python yüklenemedi";$("workspaceRuntimeStatus").textContent="Yükleme hatası";reject(new Error(d.message));}
-          else if(d.type==="stdout")consoleWrite(d.text);
+          if(d.type==="ready"){
+            if(workerUrl){URL.revokeObjectURL(workerUrl);workerUrl=null;}
+            workerReady=true;
+            $("pythonStatus").textContent="● Python "+d.python+" hazır";
+            $("pythonStatus").classList.add("python-ready");
+            $("workspaceRuntimeStatus").textContent="Python "+d.python+" hazır";
+            consoleWrite("Python "+d.python+" çalışma ortamı hazır.","success");
+            if(!settled){
+              settled=true;
+              if(cancelPendingWorkerStart===cancelStart)cancelPendingWorkerStart=null;
+              resolve();
+            }
+          }else if(d.type==="fatal"){
+            $("pythonStatus").textContent="● Python yüklenemedi";
+            $("workspaceRuntimeStatus").textContent="Yükleme hatası";
+            failStart(new Error(d.message||"Python çalışma ortamı başlatılamadı."));
+          }else if(d.type==="stdout")consoleWrite(d.text);
           else if(d.type==="stderr")consoleWrite(d.text,"error");
           else if(d.type==="python-error")consoleWrite(d.message,"error");
-          else if(d.type==="input"){$("consoleState").textContent="Girdi bekleniyor";$("consoleInput").placeholder=d.prompt||"Program girişini yaz…";$("consoleInput").focus();worker._waitingInputId=d.id;}
-          else if(d.type==="done"){running=false;$("runCode").disabled=false;$("consoleState").textContent=d.code===0?"Tamamlandı":"Hata";consoleWrite("Process finished with exit code "+d.code,d.code===0?"success":"error");}
-          else if(d.type==="install-done"){consoleWrite("Paket kuruldu: "+d.package,"success");$("consoleState").textContent="Hazır";}
-          else if(d.type==="install-error"){consoleWrite("Paket kurulamadı: "+d.message,"error");$("consoleState").textContent="Paket hatası";}
+          else if(d.type==="input"){
+            $("consoleState").textContent="Girdi bekleniyor";
+            $("consoleInput").placeholder=d.prompt||"Program girişini yaz…";
+            $("consoleInput").focus();
+            localWorker._waitingInputId=d.id;
+          }else if(d.type==="done"){
+            running=false;
+            $("runCode").disabled=false;
+            $("consoleState").textContent=d.code===0?"Tamamlandı":"Hata";
+            $("consoleInput").placeholder="Program girişini buraya yaz...";
+            consoleWrite("Process finished with exit code "+d.code,d.code===0?"success":"error");
+          }else if(d.type==="install-done"){
+            consoleWrite("Paket kuruldu: "+d.package,"success");
+            $("consoleState").textContent="Hazır";
+          }else if(d.type==="install-error"){
+            consoleWrite("Paket kurulamadı: "+d.message,"error");
+            $("consoleState").textContent="Paket hatası";
+          }
         };
-        worker.onerror=event=>{URL.revokeObjectURL(workerUrl);running=false;$("runCode").disabled=false;$("consoleState").textContent="Çalışma hatası";consoleWrite(event.message||"Python worker hatası","error");reject(new Error(event.message||"Worker failed"));};
-        worker.postMessage({type:"init"});
-      }catch(error){reject(error);}
-    }).finally(()=>{pendingWorkerStart=null;});
-    return pendingWorkerStart;
+        localWorker.onerror=event=>{
+          if(worker!==localWorker)return;
+          const message=event.message||"Python worker hatası";
+          running=false;
+          $("runCode").disabled=false;
+          $("consoleState").textContent="Çalışma hatası";
+          consoleWrite(message,"error");
+          if(!settled){
+            failStart(new Error(message));
+          }else{
+            if(workerUrl){URL.revokeObjectURL(workerUrl);workerUrl=null;}
+            localWorker.terminate();
+            worker=null;
+            workerReady=false;
+          }
+        };
+        localWorker.postMessage({type:"init"});
+      }catch(error){
+        failStart(error);
+      }
+    }).finally(()=>{
+      if(pendingWorkerStart===startPromise)pendingWorkerStart=null;
+    });
+    pendingWorkerStart=startPromise;
+    return startPromise;
   }
   async function runPython(){
-    if(running)return;if(!activeFile.endsWith(".py")){alert("Çalıştırmak için bir .py dosyası aç.");return;}
-    syncEditorToProject();consoleClear();running=true;$("runCode").disabled=true;$("consoleState").textContent="Python başlatılıyor…";consoleWrite(">>> "+activeFile,"command");
-    try{await ensureWorker();worker.postMessage({type:"run",filename:activeFile,files:activeProject().files});}
-    catch(error){running=false;$("runCode").disabled=false;$("consoleState").textContent="Yükleme hatası";consoleWrite(error.message,"error");}
+    if(running)return;
+    if(!activeFile||!activeFile.toLowerCase().endsWith(".py")){alert("Çalıştırmak için bir .py dosyası aç.");return;}
+    syncEditorToProject();
+    const requestId=++runRequestId;
+    const filename=activeFile;
+    const files={...activeProject().files};
+    consoleClear();
+    running=true;
+    $("runCode").disabled=true;
+    $("consoleState").textContent="Python başlatılıyor…";
+    consoleWrite(">>> "+filename,"command");
+    try{
+      await ensureWorker();
+      if(requestId!==runRequestId||!worker||!workerReady)return;
+      worker.postMessage({type:"run",filename,files});
+    }catch(error){
+      if(requestId!==runRequestId)return;
+      running=false;
+      $("runCode").disabled=false;
+      $("consoleState").textContent="Yükleme hatası";
+      consoleWrite(error.message,"error");
+    }
   }
   function sendInput(){
     const value=$("consoleInput").value;$("consoleInput").value="";
@@ -201,8 +291,18 @@
     try{await ensureWorker();$("consoleState").textContent="Paket kuruluyor…";worker.postMessage({type:"install",package:name});}catch(e){consoleWrite(e.message,"error");}
   }
   function stopPython(){
-    if(!worker)return;worker.terminate();worker=null;workerReady=false;running=false;pendingWorkerStart=null;
-    $("runCode").disabled=false;$("consoleState").textContent="Durduruldu";$("pythonStatus").textContent="● Yeniden başlatılacak";
+    if(!worker&&!pendingWorkerStart)return;
+    runRequestId++;
+    if(cancelPendingWorkerStart)cancelPendingWorkerStart();
+    if(worker)worker.terminate();
+    worker=null;
+    workerReady=false;
+    running=false;
+    $("runCode").disabled=false;
+    $("consoleState").textContent="Durduruldu";
+    $("pythonStatus").textContent="● Yeniden başlatılacak";
+    $("workspaceRuntimeStatus").textContent="Python motoru durduruldu.";
+    $("consoleInput").placeholder="Program girişini buraya yaz...";
     consoleWrite("Python işlemi durduruldu. Sonraki çalıştırmada motor yeniden başlatılır.","error");
   }
   function resetCurrentFile(){
