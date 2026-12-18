@@ -117,6 +117,7 @@ let muzikKazanci = null;
 let muzikZamanlayici = null;
 let muzikNotaIndex = 0;
 let aktifOkulDersi = 0;
+let deferredInstallPrompt = null;
 
 // Daha önce kaydedilmiş ilerlemeyi yükle.
 function yukleDurum() {
@@ -362,30 +363,61 @@ function sesKontrolleriniKur() {
   });
 }
 
-function sayfaAc(sayfa) {
-  document.querySelectorAll(".page").forEach((alan) => alan.classList.remove("active"));
-  const hedef = document.getElementById(sayfa + "Page");
-
-  if (hedef) {
-    hedef.classList.add("active");
+function uygulamayiHazirla() {
+  const installButton = document.getElementById("installApp");
+  if (installButton) {
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) {
+        toastGoster("Tarayıcı menüsünden ‘Ana ekrana ekle’ seçeneğini kullanabilirsin.");
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+        if (result && result.outcome === "accepted") toastGoster("SYNTAX yükleme işlemi başlatıldı.");
+      } catch (error) {
+        toastGoster("Yükleme penceresi açılamadı. Tarayıcı menüsünü kullan.");
+      }
+      installButton.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      toastGoster("SYNTAX uygulama olarak yüklendi.");
+    });
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) installButton.hidden = true;
   }
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+}
 
+function sayfaAc(sayfa, gecmiseYaz = true) {
+  const hedef = document.getElementById(sayfa + "Page");
+  if (!hedef) return;
+  document.querySelectorAll(".page").forEach((alan) => alan.classList.remove("active"));
+  hedef.classList.add("active");
   document.querySelectorAll(".nav-link").forEach((buton) => {
     buton.classList.toggle("active", buton.dataset.page === sayfa);
   });
-
   const isimler = {
-    home: "Genel Bakış",
-    learn: "Öğrenme Yolu",
-    lesson: "Ders",
-    practice: "Pratik Alanı",
-    study: "Serbest Çalış",
-    school: "Okul Derslerim",
-    achievements: "Başarılar"
+    home: "Genel Bakış", learn: "Öğrenme Yolu", lesson: "Ders",
+    practice: "Pratik Alanı", study: "Serbest Çalış",
+    school: "Okul Derslerim", achievements: "Başarılar"
   };
-
   document.getElementById("pageName").textContent = isimler[sayfa] || "SYNTAX";
+  document.title = (isimler[sayfa] || "SYNTAX") + " · SYNTAX";
   document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("menuButton").setAttribute("aria-expanded", "false");
+  if (gecmiseYaz && window.location.hash !== "#" + sayfa) {
+    window.history.pushState({ syntaxPage: sayfa }, "", "#" + sayfa);
+  }
   if (sayfa === "school") okulDersleriniCiz();
   if (sayfa === "practice" && window.pythonEditoriniKur) window.pythonEditoriniKur();
   if (sayfa === "study" && !document.getElementById("studySubject")) calismaArayuzunuKur();
@@ -596,7 +628,15 @@ document.querySelectorAll("[data-go]").forEach((buton) => {
 });
 
 document.getElementById("menuButton").addEventListener("click", () => {
-  document.getElementById("sidebar").classList.toggle("open");
+  const sidebar = document.getElementById("sidebar");
+  const acik = sidebar.classList.toggle("open");
+  document.getElementById("menuButton").setAttribute("aria-expanded", String(acik));
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("menuButton").setAttribute("aria-expanded", "false");
+  }
 });
 
 document.getElementById("profileButton").addEventListener("click", () => {
@@ -614,6 +654,14 @@ sesKontrolleriniKur();
 calismaArayuzunuKur();
 arayuzuGuncelle();
 ogrenmeYolunuCiz();
+uygulamayiHazirla();
+const izinliSayfalar = ["home", "learn", "practice", "study", "school", "achievements"];
+const ilkSayfa = (window.location.hash || "").slice(1);
+if (izinliSayfalar.includes(ilkSayfa)) sayfaAc(ilkSayfa, false);
+window.addEventListener("popstate", () => {
+  const sayfa = (window.location.hash || "#home").slice(1);
+  sayfaAc(izinliSayfalar.includes(sayfa) || sayfa === "lesson" ? sayfa : "home", false);
+});
 
 function okulDersleriniCiz() {
   const liste = document.getElementById("schoolCourseList");
