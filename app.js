@@ -659,12 +659,12 @@ ogrenmeYolunuCiz();
 uygulamayiHazirla();
 const izinliSayfalar = ["home", "learn", "practice", "study", "school", "achievements"];
 const ilkSayfa = (window.location.hash || "").slice(1);
-const ilkDers = ilkSayfa.match(/^lesson-(\\d+)$/);
+const ilkDers = ilkSayfa.match(/^lesson-(\d+)$/);
 if (ilkDers) dersAc(Number(ilkDers[1]), false);
 else if (izinliSayfalar.includes(ilkSayfa)) sayfaAc(ilkSayfa, false);
 window.addEventListener("popstate", () => {
   const sayfa = (window.location.hash || "#home").slice(1);
-  const dersRotasi = sayfa.match(/^lesson-(\\d+)$/);
+  const dersRotasi = sayfa.match(/^lesson-(\d+)$/);
   if (dersRotasi) {
     dersAc(Number(dersRotasi[1]), false);
     return;
