@@ -16,5 +16,31 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kod yaz",
+      "short_name": "Kod yaz",
+      "url": "./#practice",
+      "icons": [
+        {
+          "src": "./assets/syntax-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Öğrenme yolu",
+      "short_name": "Dersler",
+      "url": "./#learn",
+      "icons": [
+        {
+          "src": "./assets/syntax-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
   ]
 }
