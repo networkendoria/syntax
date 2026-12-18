@@ -14,9 +14,23 @@
   function activeProject(){return projects.find(p=>p.id===activeProjectId)||projects[0];}
   function saveProjects(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({projects,activeProjectId}));$("fileSavedState").textContent="Kaydedildi";}catch(e){$("fileSavedState").textContent="Depolama dolu";}}
   function loadProjects(){
-    try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");if(saved&&Array.isArray(saved.projects)&&saved.projects.length){projects=saved.projects.filter(p=>p&&p.id&&p.files&&typeof p.files==="object");activeProjectId=saved.activeProjectId;}}catch(e){}
-    if(!projects.length){const p=makeProject("İlk Projem");projects=[p];activeProjectId=p.id;saveProjects();}
-    if(!activeProject())activeProjectId=projects[0].id;
+    try{
+      const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+      if(saved&&Array.isArray(saved.projects)){
+        projects=saved.projects.filter(p=>p&&typeof p.id==="string"&&p.files&&typeof p.files==="object"&&!Array.isArray(p.files));
+        projects.forEach(p=>{
+          p.name=safeName(p.name)||"Python Projesi";
+          if(!Object.keys(p.files).length)p.files["main.py"]=DEFAULT_CODE;
+        });
+        activeProjectId=projects.some(p=>p.id===saved.activeProjectId)?saved.activeProjectId:(projects[0]&&projects[0].id);
+      }
+    }catch(e){}
+    if(!projects.length){
+      const p=makeProject("İlk Projem");
+      projects=[p];
+      activeProjectId=p.id;
+      saveProjects();
+    }
   }
   function consoleWrite(text,kind="normal"){
     const output=$("codeOutput"),welcome=output.querySelector(".console-welcome");if(welcome)welcome.remove();
