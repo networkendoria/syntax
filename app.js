@@ -415,8 +415,9 @@ function sayfaAc(sayfa, gecmiseYaz = true) {
   document.title = (isimler[sayfa] || "SYNTAX") + " · SYNTAX";
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("menuButton").setAttribute("aria-expanded", "false");
-  if (gecmiseYaz && window.location.hash !== "#" + sayfa) {
-    window.history.pushState({ syntaxPage: sayfa }, "", "#" + sayfa);
+  const hedefHash = sayfa === "lesson" ? "#lesson-" + aktifDers : "#" + sayfa;
+  if (gecmiseYaz && window.location.hash !== hedefHash) {
+    window.history.pushState({ syntaxPage: sayfa, lessonIndex: sayfa === "lesson" ? aktifDers : null }, "", hedefHash);
   }
   if (sayfa === "school") okulDersleriniCiz();
   if (sayfa === "practice" && window.pythonEditoriniKur) window.pythonEditoriniKur();
@@ -474,7 +475,7 @@ function ogrenmeYolunuCiz() {
   });
 }
 
-function dersAc(index) {
+function dersAc(index, gecmiseYaz = true) {
   if (index > 0 && !tamamlandiMi(index - 1)) {
     toastGoster("Önce önceki dersi tamamla.");
     return;
@@ -487,7 +488,7 @@ function dersAc(index) {
 
   const ders = dersler[index];
   document.getElementById("lessonCounter").textContent = "DERS " + String(index + 1).padStart(2, "0") + " / " + String(dersler.length).padStart(2, "0");
-  document.getElementById("lessonProgressBar").style.width = ((index / dersler.length) * 100) + "%";
+  document.getElementById("lessonProgressBar").style.width = ((durum.tamamlananlar.length / dersler.length) * 100) + "%";
   document.getElementById("lessonCategory").textContent = "PYTHON TEMELLERİ · " + ders.sure.toLocaleUpperCase("tr-TR");
   document.getElementById("lessonTitle").textContent = ders.baslik;
   document.getElementById("lessonDescription").textContent = ders.aciklama;
@@ -523,7 +524,7 @@ function dersAc(index) {
     secenekAlan.appendChild(secenekButonu);
   });
 
-  sayfaAc("lesson");
+  sayfaAc("lesson", gecmiseYaz);
 }
 
 function cevabiKontrolEt() {
@@ -566,6 +567,7 @@ function cevabiKontrolEt() {
     aktiviteyiKaydet();
     kaydetDurum();
     arayuzuGuncelle();
+    document.getElementById("lessonProgressBar").style.width = ((durum.tamamlananlar.length / dersler.length) * 100) + "%";
     ogrenmeYolunuCiz();
   }
 
@@ -657,10 +659,17 @@ ogrenmeYolunuCiz();
 uygulamayiHazirla();
 const izinliSayfalar = ["home", "learn", "practice", "study", "school", "achievements"];
 const ilkSayfa = (window.location.hash || "").slice(1);
-if (izinliSayfalar.includes(ilkSayfa)) sayfaAc(ilkSayfa, false);
+const ilkDers = ilkSayfa.match(/^lesson-(\\d+)$/);
+if (ilkDers) dersAc(Number(ilkDers[1]), false);
+else if (izinliSayfalar.includes(ilkSayfa)) sayfaAc(ilkSayfa, false);
 window.addEventListener("popstate", () => {
   const sayfa = (window.location.hash || "#home").slice(1);
-  sayfaAc(izinliSayfalar.includes(sayfa) || sayfa === "lesson" ? sayfa : "home", false);
+  const dersRotasi = sayfa.match(/^lesson-(\\d+)$/);
+  if (dersRotasi) {
+    dersAc(Number(dersRotasi[1]), false);
+    return;
+  }
+  sayfaAc(izinliSayfalar.includes(sayfa) ? sayfa : "home", false);
 });
 
 function okulDersleriniCiz() {
