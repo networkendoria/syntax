@@ -17,13 +17,12 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237655e8'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' font-weight='700' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-page="home" aria-label="SYNTAX ana sayfa">
+      <a class="brand" href="#home" data-page="home" aria-label="SYNTAX ana sayfa">
         <span class="brand-mark">&lt;/&gt;</span>
         <span>syntax<span class="brand-dot">.</span></span>
       </a>
@@ -181,7 +180,7 @@ print("Merhaba, " + isim)</textarea></div>
 <div class="study-mode-grid"><button class="study-mode-card" id="studyReview"><span>↻</span><strong>Konu tekrarı</strong><small>Python konularını yeniden oku.</small></button><button class="study-mode-card" id="studyQuiz"><span>✦</span><strong>Karışık test</strong><small>Sorularla kendini dene.</small></button><button class="study-mode-card" data-go="practice"><span>⌨</span><strong>Kod yaz</strong><small>Gerçek Python editörünü aç.</small></button></div>
 <div class="study-panel" id="studyPanel"><div class="eyebrow">BAŞLAMAK İÇİN</div><h3>Çalışma modu seç</h3><p class="muted">Tamamlamak için enerji harcamazsın.</p></div></section>
 <section class="page" id="schoolPage">
-<div class="page-intro"><div class="eyebrow">KİŞİSEL DERS ARŞİVİ</div><h1>Okul <span class="gradient-text">derslerim.</span></h1><p class="muted">Gönderdiğin PDF notlarından konu konu hazırlandı. Kaynak dosyaları her dersin altında görebilirsin.</p></div>
+<div class="page-intro"><div class="eyebrow">KİŞİSEL DERS ARŞİVİ</div><h1>Okul <span class="gradient-text">derslerim.</span></h1><p class="muted">Gönderdiğin PDF notlarından konu konu hazırlandı. Konu anlatımlarını, testleri ve kullanılan PDF adlarını inceleyebilirsin.</p></div>
 <div class="school-layout"><div class="school-course-list" id="schoolCourseList"></div><article class="school-detail" id="schoolDetail"><div class="eyebrow">DERSİNİ SEÇ</div><h2>Notlarını aç</h2><p class="muted">Bir ders seçerek konu anlatımlarına ve kaynaklı testlere ulaş.</p></article></div></section><section class="page" id="achievementsPage">
         <div class="page-intro"><div class="eyebrow">İLERLEMENİ GÖR</div><h1>Başarıların<span class="gradient-text">.</span></h1><p class="muted">Attığın her adım burada yerini alır.</p></div>
         <div class="achievement-summary"><div class="achievement-big">✧</div><div><span class="eyebrow">TOPLAM DENEYİM</span><h2 id="achievementXp">0 XP</h2><p class="muted">Öğrenmeye devam ettikçe yeni başarılar açılır.</p></div></div>
