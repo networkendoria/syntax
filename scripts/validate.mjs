@@ -25,12 +25,7 @@ for (const [name, source] of Object.entries({
   assert.doesNotThrow(() => new Function(source), name + " JavaScript söz dizimi hatası");
 }
 
-const workerStart = workspace.indexOf("const workerSource = String.raw");
-assert.ok(workerStart >= 0, "Python Web Worker kaynak kodu bulunamadı");
-const workerBodyStart = workspace.indexOf("\x60", workerStart);
-const workerBodyEnd = workspace.indexOf("\x60;", workerBodyStart + 1);
-assert.ok(workerBodyStart >= 0 && workerBodyEnd > workerBodyStart, "Python Web Worker kaynak kodu tamamlanmamış");
-const workerSource = workspace.slice(workerBodyStart + 1, workerBodyEnd);
+const workerSource = read("pyodide-worker.js");
 assert.doesNotThrow(() => new Function(workerSource), "Python Web Worker JavaScript söz dizimi hatası");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
