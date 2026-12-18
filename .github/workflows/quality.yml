@@ -1,0 +1,30 @@
+name: SYNTAX Quality Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Static validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kaynak kodunu al
+        uses: actions/checkout@v4
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: JavaScript söz dizimini kontrol et
+        run: |
+          node --check app.js
+          node --check workspace.js
+          node --check school-data.js
+          node --check sw.js
+      - name: Site bütünlüğünü kontrol et
+        run: node scripts/validate.mjs
