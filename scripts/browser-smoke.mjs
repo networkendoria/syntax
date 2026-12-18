@@ -51,7 +51,11 @@ try {
   });
   const page = await context.newPage();
   const pageErrors = [];
+  const browserDiagnostics = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") browserDiagnostics.push("console: " + message.text()); });
+  page.on("requestfailed", (request) => browserDiagnostics.push("request failed: " + request.url() + " — " + request.failure()?.errorText));
+  page.on("worker", (worker) => worker.on("console", (message) => { if (message.type() === "error") browserDiagnostics.push("worker: " + message.text()); }));
 
   await page.goto(origin + "/#home", { waitUntil: "domcontentloaded", timeout: 45000 });
   await page.waitForSelector("#lessonPath .path-lesson", { state: "attached", timeout: 45000 });
@@ -95,11 +99,12 @@ try {
     "390px mobil görünüm yatay taşma yapıyor: " + JSON.stringify(mobileWidth));
 
   await page.locator("#runCode").click();
-  await page.waitForFunction(() =>
-    document.querySelector("#consoleState")?.textContent === "Tamamlandı",
-    null,
-    { timeout: 120000 }
-  );
+  await page.waitForFunction(() => {
+    const state = document.querySelector("#consoleState")?.textContent || "";
+    return ["Tamamlandı", "Yükleme hatası", "Çalışma hatası", "Hata"].includes(state);
+  }, null, { timeout: 100000 });
+  assert.equal(await page.locator("#consoleState").textContent(), "Tamamlandı",
+    "Python motoru çalışmadı. " + await page.locator("#codeOutput").innerText() + " | " + browserDiagnostics.join(" | "));
   assert.ok((await page.locator("#codeOutput").innerText()).includes("Merhaba, Dünya"),
     "Python kodu doğru çıktıyı üretmedi");
 
@@ -187,6 +192,7 @@ try {
 
   assert.deepEqual(pageErrors, [], "Tarayıcıda JavaScript hataları oluştu: " + pageErrors.join(" | "));
   console.log("Tarayıcı testi başarılı: gezinme, ders/XP, ders derin bağlantısı, CPython çıktısı, input(), proje ZIP aktarımı, okul/serbest çalışma ve mobil/masaüstü genişlikleri.");
+  if (browserDiagnostics.length) console.log("Tarayıcı tanılama notları: " + browserDiagnostics.join(" | "));
 } finally {
   if (browser) await browser.close();
   await new Promise((resolveClose) => server.close(resolveClose));
