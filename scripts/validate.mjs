@@ -10,6 +10,7 @@ const read = (path) => {
 const html = read("index.html");
 const app = read("app.js");
 const workspace = read("workspace.js");
+assert.ok(app.includes("match(/^lesson-(\\d+)$/)"), "Ders URL rotası sayısal indeksle eşleşmiyor");
 const schoolData = read("school-data.js");
 const serviceWorker = read("sw.js");
 const css = read("styles.css");
@@ -78,6 +79,17 @@ assert.ok(serviceWorker.includes("cache.addAll(APP_SHELL)"), "Servis çalışan�
 const schoolWindow = {};
 runInNewContext(schoolData, { window: schoolWindow });
 const courses = schoolWindow.SYNTAX_SCHOOL;
+
+const lessonSource = app.slice(0, app.indexOf("\n\nfunction varsayilanDurumOlustur()"));
+const lessons = new Function(lessonSource + "\nreturn dersler;")();
+assert.ok(Array.isArray(lessons) && lessons.length > 0, "Python dersleri bulunamadı");
+for (const [index, lesson] of lessons.entries()) {
+  assert.ok(Array.isArray(lesson.secenekler) && lesson.secenekler.length > 1,
+    "Python dersi " + (index + 1) + ": seçenekler eksik");
+  assert.ok(Number.isInteger(lesson.dogru) && lesson.dogru >= 0 && lesson.dogru < lesson.secenekler.length,
+    "Python dersi " + (index + 1) + ": doğru cevap indeksi hatalı");
+}
+
 assert.ok(Array.isArray(courses) && courses.length > 0, "Okul dersleri bulunamadı");
 for (const course of courses) {
   assert.ok(Array.isArray(course.konular), course.id + ": konu listesi eksik");
