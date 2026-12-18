@@ -27,6 +27,8 @@ for (const [name, source] of Object.entries({
 
 const workerSource = read("pyodide-worker.js");
 assert.doesNotThrow(() => new Function(workerSource), "Python Web Worker JavaScript söz dizimi hatası");
+assert.ok(workerSource.includes("import syntax_host"), "Python input köprüsü modülü içe aktarılmıyor");
+assert.ok(!workerSource.includes("from js import syntax_host"), "Python input köprüsünde hatalı js import kullanımı var");
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map((match) => match[1]);
 const idSet = new Set(ids);
