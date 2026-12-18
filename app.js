@@ -476,8 +476,14 @@ function ogrenmeYolunuCiz() {
 }
 
 function dersAc(index, gecmiseYaz = true) {
+  if (!Number.isInteger(index) || index < 0 || index >= dersler.length) {
+    toastGoster("Bu ders bağlantısı geçerli değil.");
+    sayfaAc("learn", false);
+    return;
+  }
   if (index > 0 && !tamamlandiMi(index - 1)) {
     toastGoster("Önce önceki dersi tamamla.");
+    sayfaAc("learn", false);
     return;
   }
 
