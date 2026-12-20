@@ -1,14 +1,14 @@
 {
   "name": "SYNTAX — Kodlama Öğrenme",
   "short_name": "SYNTAX",
-  "description": "Türkçe kodlama dersleri ve tarayıcıda gerçek Python çalışma alanı.",
+  "description": "Sekiz kısa Python dersi, tarayıcıda çalışan gerçek bir kod alanı ve kendi hızında ilerleme.",
   "lang": "tr",
   "start_url": "./#home",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0b0c12",
-  "theme_color": "#0b0c12",
+  "background_color": "#f4efe4",
+  "theme_color": "#f4efe4",
   "icons": [
     {
       "src": "./assets/syntax-icon.svg",
