@@ -99,6 +99,28 @@ const dersler = [
   }
 ];
 
+// Seviye sistemi: XP arttıkça yeni bir seviye ve unvan açılır.
+const SEVIYELER = [
+  { ad: "Meraklı", xp: 0 },
+  { ad: "Çaylak", xp: 30 },
+  { ad: "Öğrenci", xp: 70 },
+  { ad: "Kaşif", xp: 120 },
+  { ad: "Kodlayıcı", xp: 180 },
+  { ad: "Geliştirici", xp: 250 },
+  { ad: "Usta", xp: 330 }
+];
+
+// Seri sistemi: 60 günlük (yaklaşık 2 ay) hedefe kadar basamaklar.
+const SERI_HEDEFI = 60;
+const SERI_SEVIYELERI = [
+  { gun: 1, ad: "İlk kıvılcım" },
+  { gun: 3, ad: "Isınma" },
+  { gun: 7, ad: "Bir hafta" },
+  { gun: 14, ad: "İki hafta" },
+  { gun: 30, ad: "Bir ay" },
+  { gun: 60, ad: "İki ay" }
+];
+
 function varsayilanDurumOlustur() {
   return { xp: 0, tamamlananlar: [], cozulenSorular: [], sonAktivite: "", seri: 0 };
 }
@@ -331,7 +353,7 @@ function sesKontrolleriniKur() {
     sesAcik = !sesAcik;
     sesButonu.classList.toggle("active", sesAcik);
     sesButonu.setAttribute("aria-pressed", String(sesAcik));
-    sesButonu.textContent = sesAcik ? "♫ Ses açık" : "♫ Ses kapalı";
+    sesButonu.textContent = sesAcik ? "Ses açık" : "Ses kapalı";
     if (sesAcik) {
       sesMotorunuHazirla();
       efektCal("tamam");
@@ -345,7 +367,7 @@ function sesKontrolleriniKur() {
     muzikAcik = !muzikAcik;
     muzikButonu.classList.toggle("active", muzikAcik);
     muzikButonu.setAttribute("aria-pressed", String(muzikAcik));
-    muzikButonu.textContent = muzikAcik ? "♪ Müzik açık" : "♪ Müzik kapalı";
+    muzikButonu.textContent = muzikAcik ? "Müzik açık" : "Müzik kapalı";
 
     if (muzikAcik) {
       muzikBaslat();
@@ -407,9 +429,9 @@ function sayfaAc(sayfa, gecmiseYaz = true) {
     buton.classList.toggle("active", buton.dataset.page === sayfa);
   });
   const isimler = {
-    home: "Genel Bakış", learn: "Öğrenme Yolu", lesson: "Ders",
-    practice: "Pratik Alanı", study: "Serbest Çalış",
-    school: "Okul Derslerim", achievements: "Başarılar"
+    home: "Genel bakış", learn: "Öğrenme yolu", lesson: "Ders",
+    practice: "Kod alanı", study: "Serbest çalışma",
+    school: "Okul derslerim", achievements: "Başarılar"
   };
   document.getElementById("pageName").textContent = isimler[sayfa] || "SYNTAX";
   document.title = (isimler[sayfa] || "SYNTAX") + " · SYNTAX";
@@ -425,15 +447,54 @@ function sayfaAc(sayfa, gecmiseYaz = true) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+// XP'ye göre mevcut seviyeyi ve sonraki seviyeye kalan puanı hesapla.
+function seviyeBilgisi() {
+  let index = 0;
+  SEVIYELER.forEach((seviye, i) => {
+    if (durum.xp >= seviye.xp) index = i;
+  });
+  const mevcut = SEVIYELER[index];
+  const sonraki = SEVIYELER[index + 1] || null;
+  const kalan = sonraki ? sonraki.xp - durum.xp : 0;
+  const ilerleme = sonraki ? Math.min(100, Math.round(((durum.xp - mevcut.xp) / (sonraki.xp - mevcut.xp)) * 100)) : 100;
+  return { index: index, ad: mevcut.ad, sonraki: sonraki, kalan: kalan, ilerleme: ilerleme };
+}
+
+// Seride ulaşılan son basamağı ve sıradaki hedefi verir.
+function seriBilgisi() {
+  const seri = gecerliSeri();
+  let mevcut = null;
+  let sonraki = null;
+  SERI_SEVIYELERI.forEach((basamak) => {
+    if (seri >= basamak.gun) mevcut = basamak;
+    else if (!sonraki) sonraki = basamak;
+  });
+  const hedef = sonraki || SERI_SEVIYELERI[SERI_SEVIYELERI.length - 1];
+  const ilerleme = Math.min(100, Math.round((seri / SERI_HEDEFI) * 100));
+  return { seri: seri, mevcut: mevcut, sonraki: sonraki, hedef: hedef, ilerleme: ilerleme };
+}
+
 function arayuzuGuncelle() {
   const tamamlanan = durum.tamamlananlar.length;
   const yuzde = ilerlemeYuzdesi();
+  const seviye = seviyeBilgisi();
+  const seri = seriBilgisi();
 
   document.getElementById("xpCount").textContent = durum.xp + " XP";
-  document.getElementById("streakCount").textContent = gecerliSeri();
+  document.getElementById("streakCount").textContent = seri.seri;
   document.getElementById("statXp").innerHTML = durum.xp + " <small>XP</small>";
   document.getElementById("statLessons").innerHTML = tamamlanan + " <small>/ " + dersler.length + "</small>";
-  document.getElementById("statStreak").innerHTML = gecerliSeri() + " <small>gün</small>";
+  document.getElementById("statStreak").innerHTML = seri.seri + " <small>gün</small>";
+  document.getElementById("profileLevel").textContent = "Seviye " + (seviye.index + 1) + " · " + seviye.ad;
+  document.getElementById("statXpNote").textContent = seviye.sonraki
+    ? seviye.ad + " · " + seviye.sonraki.ad + " seviyesine " + seviye.kalan + " XP"
+    : seviye.ad + " · En yüksek seviye";
+  document.getElementById("statStreakNote").textContent = seri.seri >= SERI_HEDEFI
+    ? "60 günlük hedef tamamlandı"
+    : "60 günlük hedef · %" + seri.ilerleme;
+  document.getElementById("streakPill").title = seri.sonraki
+    ? "Sıradaki seri hedefi: " + seri.sonraki.gun + " gün"
+    : "60 günlük seri hedefi tamamlandı";
   document.getElementById("courseProgress").style.width = yuzde + "%";
   document.getElementById("courseProgressText").textContent = tamamlanan + " / " + dersler.length + " ders tamamlandı";
   const bugunCalisildi = durum.sonAktivite === bugun();
@@ -446,6 +507,50 @@ function arayuzuGuncelle() {
   document.getElementById("todayDate").textContent = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long" }).format(new Date()).toLocaleUpperCase("tr-TR");
 
   rozetleriGuncelle();
+  seviyeleriCiz();
+  seriBasamaklariniCiz();
+}
+
+// Başarılar sayfasındaki seviye kartlarını çiz.
+function seviyeleriCiz() {
+  const alan = document.getElementById("levelGrid");
+  if (!alan) return;
+  const seviye = seviyeBilgisi();
+  alan.innerHTML = "";
+  SEVIYELER.forEach((bilgi, index) => {
+    const kart = document.createElement("div");
+    kart.className = "level-card" + (index < seviye.index ? " done" : "") + (index === seviye.index ? " current" : "");
+    kart.innerHTML = `
+      <span class="level-no">${index === seviye.index ? "şu an buradasın" : "seviye " + String(index + 1).padStart(2, "0")}</span>
+      <strong>${bilgi.ad}</strong>
+      <small>${index === seviye.index ? durum.xp + " / " + (seviye.sonraki ? seviye.sonraki.xp : bilgi.xp) + " XP" : bilgi.xp + " XP'de açılır"}</small>
+    `;
+    alan.appendChild(kart);
+  });
+}
+
+// Başarılar sayfasındaki 60 günlük seri basamaklarını çiz.
+function seriBasamaklariniCiz() {
+  const alan = document.getElementById("streakGrid");
+  if (!alan) return;
+  const seri = seriBilgisi();
+  alan.innerHTML = "";
+  SERI_SEVIYELERI.forEach((basamak, index) => {
+    const acik = seri.seri >= basamak.gun;
+    const kart = document.createElement("div");
+    kart.className = "streak-card" + (acik ? " unlocked" : "");
+    kart.innerHTML = `
+      <span class="streak-symbol">${String(index + 1).padStart(2, "0")}</span>
+      <strong>${basamak.gun} gün</strong>
+      <small>${acik ? basamak.ad : "henüz açılmadı"}</small>
+    `;
+    alan.appendChild(kart);
+  });
+  document.getElementById("streakGoalText").textContent = seri.seri >= SERI_HEDEFI
+    ? "60 günlük hedefi tamamladın. Seriyi sürdürmeye devam et."
+    : "Şu an " + seri.seri + " gün · Sıradaki hedef " + seri.hedef.gun + " gün";
+  document.getElementById("streakGoalPercent").textContent = "%" + seri.ilerleme;
+  document.getElementById("streakGoalBar").style.width = seri.ilerleme + "%";
 }
 
 function ogrenmeYolunuCiz() {
@@ -462,12 +567,12 @@ function ogrenmeYolunuCiz() {
     buton.disabled = kilitli;
     buton.innerHTML = `
       <span class="path-node"></span>
-      <span class="lesson-number">${tamam ? "✓" : String(index + 1).padStart(2, "0")}</span>
+      <span class="lesson-number">${String(index + 1).padStart(2, "0")}</span>
       <span class="path-lesson-copy">
         <strong>${ders.baslik}</strong>
         <small>Python temelleri · ${ders.sure}</small>
       </span>
-      <span class="path-status">${tamam ? "Tamamlandı" : kilitli ? "Kilitli" : "Başla →"}</span>
+      <span class="path-status">${tamam ? "Tamamlandı" : kilitli ? "Kilitli" : "Başla"}</span>
     `;
 
     buton.addEventListener("click", () => dersAc(index));
@@ -495,7 +600,7 @@ function dersAc(index, gecmiseYaz = true) {
   const ders = dersler[index];
   document.getElementById("lessonCounter").textContent = "DERS " + String(index + 1).padStart(2, "0") + " / " + String(dersler.length).padStart(2, "0");
   document.getElementById("lessonProgressBar").style.width = ((durum.tamamlananlar.length / dersler.length) * 100) + "%";
-  document.getElementById("lessonCategory").textContent = "PYTHON TEMELLERİ · " + ders.sure.toLocaleUpperCase("tr-TR");
+  document.getElementById("lessonCategory").textContent = "Python temelleri · " + ders.sure;
   document.getElementById("lessonTitle").textContent = ders.baslik;
   document.getElementById("lessonDescription").textContent = ders.aciklama;
 
@@ -579,7 +684,7 @@ function cevabiKontrolEt() {
 
   document.getElementById("checkAnswer").classList.add("hidden");
   document.getElementById("nextLesson").classList.remove("hidden");
-  document.getElementById("nextLesson").textContent = aktifDers === dersler.length - 1 ? "Öğrenme yolunu bitir ✓" : "Sonraki derse geç →";
+  document.getElementById("nextLesson").textContent = aktifDers === dersler.length - 1 ? "Öğrenme yolunu bitir" : "Sonraki derse geç";
 }
 
 function sonrakiDerseGit() {
@@ -600,24 +705,32 @@ function sonrakiDerseGit() {
 }
 
 function rozetleriGuncelle() {
+  const seri = gecerliSeri();
+  const seviye = seviyeBilgisi();
   const rozetler = [
-    { simge: "✦", ad: "İlk adım", bilgi: "İlk dersini tamamla", kosul: durum.tamamlananlar.length >= 1 },
-    { simge: "⌘", ad: "Kod yolcusu", bilgi: "3 dersi tamamla", kosul: durum.tamamlananlar.length >= 3 },
-    { simge: "⚡", ad: "İstikrarlı", bilgi: "5 dersi tamamla", kosul: durum.tamamlananlar.length >= 5 },
-    { simge: "♨", ad: "Seri başladı", bilgi: "Bir öğrenme serisi başlat", kosul: durum.seri >= 1 },
-    { simge: "◇", ad: "Python temelleri", bilgi: dersler.length + " dersi tamamla", kosul: durum.tamamlananlar.length >= dersler.length },
-    { simge: "★", ad: "Deneyim sahibi", bilgi: "100 XP kazan", kosul: durum.xp >= 100 }
+    { ad: "İlk adım", bilgi: "İlk dersini tamamla", kosul: durum.tamamlananlar.length >= 1 },
+    { ad: "Kod yolcusu", bilgi: "3 dersi tamamla", kosul: durum.tamamlananlar.length >= 3 },
+    { ad: "İstikrarlı", bilgi: "5 dersi tamamla", kosul: durum.tamamlananlar.length >= 5 },
+    { ad: "Python temelleri", bilgi: dersler.length + " dersi tamamla", kosul: durum.tamamlananlar.length >= dersler.length },
+    { ad: "Deneyim sahibi", bilgi: "100 XP kazan", kosul: durum.xp >= 100 },
+    { ad: "Seri başladı", bilgi: "Bir öğrenme serisi başlat", kosul: seri >= 1 },
+    { ad: "Isınma", bilgi: "3 günlük seri yap", kosul: seri >= 3 },
+    { ad: "Bir hafta", bilgi: "7 günlük seri yap", kosul: seri >= 7 },
+    { ad: "İki hafta", bilgi: "14 günlük seri yap", kosul: seri >= 14 },
+    { ad: "Bir ay", bilgi: "30 günlük seri yap", kosul: seri >= 30 },
+    { ad: "İki ay", bilgi: "60 günlük seri yap", kosul: seri >= SERI_HEDEFI },
+    { ad: "Yükselen", bilgi: "Seviye 4'e ulaş", kosul: seviye.index >= 3 }
   ];
 
   const alan = document.getElementById("badgeGrid");
   alan.innerHTML = "";
 
-  rozetler.forEach((rozet) => {
+  rozetler.forEach((rozet, index) => {
     const kart = document.createElement("div");
     kart.className = "achievement-badge" + (rozet.kosul ? " unlocked" : "");
     kart.innerHTML = `
-      <span class="badge-symbol">${rozet.kosul ? rozet.simge : "◇"}</span>
-      <span><strong>${rozet.ad}</strong><small>${rozet.kosul ? "Kazanıldı" : rozet.bilgi}</small></span>
+      <span class="badge-symbol">${String(index + 1).padStart(2, "0")}</span>
+      <span><strong>${rozet.ad}</strong><small>${rozet.kosul ? "kazanıldı" : rozet.bilgi}</small></span>
     `;
     alan.appendChild(kart);
   });
@@ -691,7 +804,7 @@ function okulDersleriniCiz() {
   });
   const ders = window.SYNTAX_SCHOOL[aktifOkulDersi];
   const alan = document.getElementById("schoolDetail");
-  alan.innerHTML = "<div class='eyebrow'>"+ders.ders.toLocaleUpperCase("tr-TR")+"</div><h2>"+ders.baslik+"</h2><div class='school-meta'>"+ders.seviye+" · "+ders.sure+" · "+ders.konular.length+" konu</div>";
+  alan.innerHTML = "<div class='school-kicker'>"+ders.ders+"</div><h2>"+ders.baslik+"</h2><div class='school-meta'>"+ders.seviye+" · "+ders.sure+" · "+ders.konular.length+" konu</div>";
   ders.konular.forEach(k => {
     const section=document.createElement("section");section.className="school-topic";
     const h=document.createElement("h3");h.textContent=k.baslik;
@@ -700,10 +813,10 @@ function okulDersleriniCiz() {
     alan.appendChild(section);
   });
   const kaynak=document.createElement("div");kaynak.className="school-sources";
-  kaynak.innerHTML="<strong>PDF KAYNAKLARI</strong><br>"+ders.kaynaklar.map(k=>"• "+k).join("<br>");
+  kaynak.innerHTML="<strong>Kaynaklar</strong><br>"+ders.kaynaklar.map(k=>"· "+k).join("<br>");
   alan.appendChild(kaynak);
   if(ders.sorular && ders.sorular.length){
-    const test=document.createElement("section");test.className="school-quiz";test.innerHTML="<div class='eyebrow'>KENDİNİ DENE</div><h3>Konu testi</h3>";
+    const test=document.createElement("section");test.className="school-quiz";test.innerHTML="<h3>Konu testi</h3>";
     ders.sorular.forEach((q,i)=>{
       const item=document.createElement("div");item.className="quiz-item";
       const title=document.createElement("p");title.textContent=(i+1)+". "+q.soru;item.appendChild(title);
@@ -720,13 +833,13 @@ function okulDersleriniCiz() {
           b.classList.add("correct");
           const odul=soruOduluVer(anahtar,5);
           feedback.textContent="Doğru. "+q.aciklama+(odul?" +5 XP":"");
-          feedback.style.color="#8ce0b2";
+          feedback.style.color="var(--green)";
           efektCal("dogru");
         }else{
           b.classList.add("wrong");
           b.disabled=true;
           feedback.textContent="Tekrar dene.";
-          feedback.style.color="#e9a1a1";
+          feedback.style.color="var(--red)";
           efektCal("yanlis");
         }
       });choices.appendChild(b);});
@@ -745,7 +858,7 @@ function calismaArayuzunuKur(mode = "quiz") {
   const courses = window.SYNTAX_SCHOOL || [];
   let options = '<option value="all">Tüm konular</option><option value="python">Python temelleri</option>';
   courses.forEach((course, index) => { options += '<option value="school-' + index + '">' + course.baslik + '</option>'; });
-  panel.innerHTML = '<div class="study-picker"><label for="studySubject">Çalışma konusu</label><select id="studySubject">' + options + '</select><p>İstediğin kadar soru çöz. Enerji veya günlük soru sınırı yok.</p></div><div class="study-session" id="studySession"><div class="eyebrow">SINIRSIZ ÇALIŞMA</div><h3>Çalışma konunu seç.</h3><p class="muted">Konu tekrarı veya test başlat. İlerlemen bu oturum boyunca takip edilir.</p><button class="primary-button" id="startStudy">Çalışmaya başla →</button></div>';
+  panel.innerHTML = '<div class="study-picker"><label for="studySubject">Çalışma konusu</label><select id="studySubject">' + options + '</select><p>İstediğin kadar soru çöz. Günlük soru sınırı yok.</p></div><div class="study-session" id="studySession"><h3>Çalışma konunu seç.</h3><p class="muted">Konu tekrarı veya test başlat. İlerlemen bu oturum boyunca takip edilir.</p><button class="primary-button" id="startStudy">Çalışmaya başla</button></div>';
   document.getElementById("startStudy").addEventListener("click", mode === "review" ? konuTekrariIcerikBaslat : calismayiBaslat);
 }
 function karistir(dizi) {
@@ -775,7 +888,7 @@ function studySorusuGoster() {
     return;
   }
   if (studyIndex >= studyPool.length) {
-    panel.innerHTML = '<div class="eyebrow">TUR TAMAMLANDI</div><h3></h3><p class="muted">İstediğin kadar yeniden başlayabilir veya başka bir konu seçebilirsin.</p><div class="study-answer"><button class="primary-button" id="studyRestart">Yeniden başla →</button><button class="secondary-button" id="studyChange">Konu değiştir</button></div>';
+    panel.innerHTML = '<h3></h3><p class="muted">İstediğin kadar yeniden başlayabilir veya başka bir konu seçebilirsin.</p><div class="study-answer"><button class="primary-button" id="studyRestart">Yeniden başla</button><button class="secondary-button" id="studyChange">Konu değiştir</button></div>';
     panel.querySelector("h3").textContent = studyScore + " / " + studyPool.length + " doğru";
     document.getElementById("studyRestart").addEventListener("click", () => { karistir(studyPool); studyIndex = 0; studyScore = 0; studySorusuGoster(); });
     document.getElementById("studyChange").addEventListener("click", () => calismaArayuzunuKur("quiz"));
@@ -783,7 +896,7 @@ function studySorusuGoster() {
   }
   const q = studyPool[studyIndex];
   studyAnswered = false;
-  panel.innerHTML = '<div class="study-session-top"><span class="eyebrow">SORU ' + (studyIndex + 1) + ' / ' + studyPool.length + '</span><span class="study-score">' + studyScore + ' doğru</span></div><h3></h3><p class="study-question-text"></p><pre class="study-code"></pre><div class="study-answer" id="studyAnswers"></div><div class="study-feedback" id="studyFeedback" aria-live="polite"></div>';
+  panel.innerHTML = '<div class="study-session-top"><span class="study-score">soru ' + (studyIndex + 1) + ' / ' + studyPool.length + '</span><span class="study-score">' + studyScore + ' doğru</span></div><h3></h3><p class="study-question-text"></p><pre class="study-code"></pre><div class="study-answer" id="studyAnswers"></div><div class="study-feedback" id="studyFeedback" aria-live="polite"></div>';
   panel.querySelector("h3").textContent = q.ders;
   panel.querySelector(".study-question-text").textContent = q.soru;
   panel.querySelector(".study-code").textContent = q.kod || "Bu soru için kod örneği gerekmiyor.";
@@ -814,7 +927,7 @@ function studySorusuGoster() {
       feedback.className = "study-feedback " + (correct ? "good" : "bad");
       const next = document.createElement("button");
       next.className = "primary-button";
-      next.textContent = studyIndex === studyPool.length - 1 ? "Sonucu gör →" : "Sonraki soru →";
+      next.textContent = studyIndex === studyPool.length - 1 ? "Sonucu gör" : "Sonraki soru";
       next.addEventListener("click", () => { studyIndex++; studySorusuGoster(); });
       panel.appendChild(next);
     });
@@ -842,7 +955,7 @@ function konuTekrariIcerikBaslat() {
   function render() {
     index = (index + topics.length) % topics.length;
     const topic = topics[index];
-    panel.innerHTML = '<div class="eyebrow">KONU TEKRARI · ' + (index + 1) + ' / ' + topics.length + '</div><h3></h3><p></p><pre class="study-code"></pre><div class="study-answer"><button class="secondary-button" id="reviewPrev">← Önceki</button><button class="primary-button" id="reviewNext">Sonraki konu →</button></div>';
+    panel.innerHTML = '<div class="study-session-top"><span class="study-score">konu tekrarı · ' + (index + 1) + ' / ' + topics.length + '</span></div><h3></h3><p></p><pre class="study-code"></pre><div class="study-answer"><button class="secondary-button" id="reviewPrev">← Önceki</button><button class="primary-button" id="reviewNext">Sonraki konu →</button></div>';
     panel.querySelector("h3").textContent = topic.baslik;
     panel.querySelector("p").textContent = topic.aciklama;
     const kodAlani = panel.querySelector("pre");
