@@ -60,14 +60,23 @@
   function initializeEditor(){
     if(editor)return;
     if(window.CodeMirror){
-      editor=CodeMirror.fromTextArea($("codeEditor"),{mode:"python",theme:"dracula",lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,autoCloseBrackets:true,matchBrackets:true,lineWrapping:false,viewportMargin:Infinity,extraKeys:{"Ctrl-Enter":runPython,"Cmd-Enter":runPython}});
+      editor=CodeMirror.fromTextArea($("codeEditor"),{mode:"python",lineNumbers:true,indentUnit:4,tabSize:4,indentWithTabs:false,autoCloseBrackets:true,matchBrackets:true,lineWrapping:false,viewportMargin:Infinity,extraKeys:{"Ctrl-Enter":runPython,"Cmd-Enter":runPython}});
       editor.setSize("100%","min(56vh, 540px)");
       editor.on("change",()=>{$("fileSavedState").textContent="Kaydediliyor…";clearTimeout(editor._saveTimer);editor._saveTimer=setTimeout(syncEditorToProject,250);});
     }else{
-      $("pythonStatus").textContent="● Basit editör modu";
+      $("pythonStatus").textContent="Basit editör modu";
       $("codeEditor").addEventListener("input",()=>{$("fileSavedState").textContent="Kaydediliyor…";clearTimeout($("codeEditor")._saveTimer);$("codeEditor")._saveTimer=setTimeout(syncEditorToProject,250);});
     }
     openFile(activeFile);
+    // Sayfa gizliyken ölçülen satırlar yazı tipi yüklenince kayabilir; yeniden ölç.
+    if(editor){
+      const tazele=()=>{try{editor.refresh();}catch(hata){}};
+      setTimeout(tazele,60);
+      setTimeout(tazele,400);
+      if(document.fonts&&document.fonts.ready)document.fonts.ready.then(tazele);
+      if(window.ResizeObserver)new ResizeObserver(tazele).observe($("workspaceEditorbar").parentNode);
+      window.addEventListener("resize",tazele);
+    }
   }
   function switchProject(id){
     syncEditorToProject();activeProjectId=id;activeFile=activeProject().files["main.py"]!==undefined?"main.py":Object.keys(activeProject().files)[0];
@@ -140,7 +149,7 @@
   function ensureWorker(){
     if(worker&&workerReady)return Promise.resolve();
     if(pendingWorkerStart)return pendingWorkerStart;
-    $("pythonStatus").textContent="● Python 3 indiriliyor…";
+    $("pythonStatus").textContent="Python 3 indiriliyor…";
     $("workspaceRuntimeStatus").textContent="CPython motoru indiriliyor…";
 
     let localWorker=null,settled=false,rejectStart=null,startPromise=null,cancelStart=null,startupTimer=null;
@@ -168,7 +177,7 @@
           if(d.type==="ready"){
             if(startupTimer){clearTimeout(startupTimer);startupTimer=null;}
             workerReady=true;
-            $("pythonStatus").textContent="● Python "+d.python+" hazır";
+            $("pythonStatus").textContent="Python "+d.python+" hazır";
             $("pythonStatus").classList.add("python-ready");
             $("workspaceRuntimeStatus").textContent="Python "+d.python+" hazır";
             consoleWrite("Python "+d.python+" çalışma ortamı hazır.","success");
@@ -178,7 +187,7 @@
               resolve();
             }
           }else if(d.type==="fatal"){
-            $("pythonStatus").textContent="● Python yüklenemedi";
+            $("pythonStatus").textContent="Python yüklenemedi";
             $("workspaceRuntimeStatus").textContent="Yükleme hatası";
             failStart(new Error(d.message||"Python çalışma ortamı başlatılamadı."));
           }else if(d.type==="stdout")consoleWrite(d.text);
@@ -274,7 +283,7 @@
     running=false;
     $("runCode").disabled=false;
     $("consoleState").textContent="Durduruldu";
-    $("pythonStatus").textContent="● Yeniden başlatılacak";
+    $("pythonStatus").textContent="Yeniden başlatılacak";
     $("workspaceRuntimeStatus").textContent="Python motoru durduruldu.";
     $("consoleInput").placeholder="Program girişini buraya yaz...";
     consoleWrite("Python işlemi durduruldu. Sonraki çalıştırmada motor yeniden başlatılır.","error");
@@ -294,8 +303,8 @@
     $("clearConsoleBottom").addEventListener("click",consoleClear);$("clearConsole").addEventListener("click",consoleClear);
     $("resetCode").addEventListener("click",resetCurrentFile);
     const buttons=$("workspaceEditorbar").querySelector(".ide-actions");
-    const packageButton=document.createElement("button");packageButton.className="ide-quiet";packageButton.type="button";packageButton.textContent="＋ Paket kur";packageButton.addEventListener("click",installPackage);buttons.insertBefore(packageButton,$("runCode"));
-    const stop=document.createElement("button");stop.className="ide-quiet";stop.type="button";stop.textContent="■ Durdur";stop.addEventListener("click",stopPython);buttons.insertBefore(stop,$("runCode"));
+    const packageButton=document.createElement("button");packageButton.className="ide-quiet";packageButton.type="button";packageButton.textContent="Paket kur";packageButton.addEventListener("click",installPackage);buttons.insertBefore(packageButton,$("runCode"));
+    const stop=document.createElement("button");stop.className="ide-quiet";stop.type="button";stop.textContent="Durdur";stop.addEventListener("click",stopPython);buttons.insertBefore(stop,$("runCode"));
   }
   function initWorkspace(){
     loadProjects();activeFile=activeProject().files["main.py"]!==undefined?"main.py":Object.keys(activeProject().files)[0];
