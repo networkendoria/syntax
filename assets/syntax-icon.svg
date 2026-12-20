@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#fbf7ee"/>
-<rect x="30" y="30" width="452" height="452" fill="none" stroke="#1b1a16" stroke-width="18"/>
-<text x="256" y="336" text-anchor="middle" font-family="IBM Plex Mono, DejaVu Sans Mono, Menlo, monospace" font-size="196" font-weight="500" fill="#1b1a16">py</text>
-<rect x="196" y="372" width="120" height="12" fill="#9c3a2c"/>
+<rect width="512" height="512" fill="#111722"/>
+<text x="256" y="322" text-anchor="middle" font-family="JetBrains Mono, DejaVu Sans Mono, Menlo, monospace" font-size="200" font-weight="500" fill="#ffd43b">py</text>
+<rect x="186" y="360" width="140" height="14" rx="7" fill="#2f6aa3"/>
 </svg>
