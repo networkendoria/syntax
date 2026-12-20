@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <div class="app-shell">
@@ -46,6 +46,11 @@
           <strong>Kayıt bu cihazda</strong>
           <p>İlerlemen ve projelerin tarayıcıda saklanır. Başka cihaza taşımak için projeyi ZIP olarak indir.</p>
         </div>
+        <div class="sound-controls" aria-label="Ses ayarları">
+          <button type="button" class="sound-button" id="soundToggle" aria-pressed="false" title="Ses efektlerini aç veya kapat">Ses kapalı</button>
+          <button type="button" class="sound-button music-button" id="musicToggle" aria-pressed="false" title="Fon müziğini aç veya kapat">Müzik kapalı</button>
+          <label class="volume-control" title="Müzik seviyesi"><span>Seviye</span><input id="musicVolume" type="range" min="0" max="50" value="20" aria-label="Müzik seviyesi"></label>
+        </div>
         <button class="profile-mini" id="profileButton">
           <span class="avatar">Z</span>
           <span class="profile-copy"><strong>Öğrenci</strong><small id="profileLevel">Seviye 1 · Meraklı</small></span>
@@ -61,11 +66,6 @@
         <div class="top-actions">
           <div class="streak-pill" id="streakPill" title="60 günlük seri hedefi"><strong id="streakCount">0</strong><small>gün seri</small></div>
           <div class="xp-pill"><strong id="xpCount">0 XP</strong></div>
-          <div class="sound-controls">
-            <button type="button" class="sound-button" id="soundToggle" aria-pressed="false" title="Ses efektlerini aç veya kapat">Ses kapalı</button>
-            <button type="button" class="sound-button music-button" id="musicToggle" aria-pressed="false" title="Fon müziğini aç veya kapat">Müzik kapalı</button>
-            <label class="volume-control" title="Müzik seviyesi"><span>Seviye</span><input id="musicVolume" type="range" min="0" max="50" value="20" aria-label="Müzik seviyesi"></label>
-          </div>
         </div>
       </header>
 
@@ -206,7 +206,7 @@
           <div class="workspace-projectactions">
             <select id="projectSelect" aria-label="Proje seç"></select>
             <button id="newProject" class="ide-quiet">Yeni proje</button>
-            <button id="downloadProject" class="run-button">Projeyi indir</button>
+            <button id="downloadProject" class="run-button">ZIP indir</button>
           </div>
         </div>
         <div class="workspace-layout">
@@ -214,18 +214,18 @@
             <div class="workspace-pane-title"><span>Proje dosyaları</span><button id="addProjectFile" title="Yeni dosya">+</button></div>
             <div id="projectFileList" class="project-file-list"></div>
             <div class="workspace-file-actions">
-              <button id="renameProjectFile">Yeniden adlandır</button>
+              <button id="renameProjectFile">Adlandır</button>
               <button id="deleteProjectFile">Sil</button>
             </div>
-            <label class="import-project-label" for="importProject">ZIP projesi içe aktar</label>
+            <label class="import-project-label" for="importProject">ZIP içe aktar</label>
             <input id="importProject" type="file" accept=".zip,application/zip" hidden>
           </aside>
           <div class="workspace-main">
             <div class="workspace-editorbar" id="workspaceEditorbar">
               <div class="workspace-openfile"><span class="editor-dot"></span><strong id="openFileName">main.py</strong><span id="fileSavedState">Kaydedildi</span></div>
               <div class="ide-actions">
-                <button class="ide-quiet" id="clearConsole">Konsolu temizle</button>
-                <button class="ide-quiet" id="resetCode">Örnek kod</button>
+                <button class="ide-quiet" id="clearConsole">Temizle</button>
+                <button class="ide-quiet" id="resetCode">Örnek</button>
                 <button class="run-button" id="runCode">Çalıştır</button>
               </div>
             </div>
