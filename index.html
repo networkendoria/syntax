@@ -3,50 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0b0c12">
+  <meta name="theme-color" content="#f3eee3">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="SYNTAX">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/syntax-icon.svg">
   <link rel="apple-touch-icon" href="assets/syntax-icon.svg">
-  <meta name="description" content="SYNTAX ile yazılım öğren. Küçük adımlarla ilerle, kod yaz, pratik yap ve gelişimini takip et.">
-  <title>SYNTAX — Kodlamayı öğrenmenin yeni yolu</title>
+  <meta name="description" content="SYNTAX ile yazılım öğren. Sekiz kısa Python dersi, tarayıcıda çalışan gerçek bir kod alanı ve kendi hızında ilerleme.">
+  <title>SYNTAX — Python'u küçük adımlarla öğren</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#home" data-page="home" aria-label="SYNTAX ana sayfa">
-        <span class="brand-mark">&lt;/&gt;</span>
-        <span>syntax<span class="brand-dot">.</span></span>
+        <span class="brand-mark">py</span>
+        <span>syntax</span>
       </a>
 
-      <div class="side-label">ÇALIŞMA ALANI</div>
+      <p class="side-label">Çalışma alanı</p>
       <nav class="side-nav" aria-label="Ana menü">
-        <button class="nav-link active" data-page="home"><span class="nav-icon">⌂</span> Genel Bakış</button>
-        <button class="nav-link" data-page="learn"><span class="nav-icon">⌘</span> Öğrenme Yolu</button><button class="nav-link" data-page="study"><span class="nav-icon">✧</span> Serbest Çalış</button><button class="nav-link" data-page="school"><span class="nav-icon">▤</span> Okul Derslerim</button>
-        <button class="nav-link" data-page="practice"><span class="nav-icon">⌨</span> Pratik Alanı</button>
-        <button class="nav-link" data-page="achievements"><span class="nav-icon">◇</span> Başarılar</button>
+        <button class="nav-link active" data-page="home">Genel bakış</button>
+        <button class="nav-link" data-page="learn">Öğrenme yolu</button>
+        <button class="nav-link" data-page="study">Serbest çalış</button>
+        <button class="nav-link" data-page="school">Okul derslerim</button>
+        <button class="nav-link" data-page="practice">Kod alanı</button>
+        <button class="nav-link" data-page="achievements">Başarılar</button>
       </nav>
-      <button class="install-app-button" id="installApp" type="button" hidden><span class="install-app-symbol">↓</span><span><strong>SYNTAX'i yükle</strong><small>Ana ekrana ekle</small></span></button>
+
+      <button class="install-app-button" id="installApp" type="button" hidden>
+        <span>SYNTAX'i yükle</span>
+        <small>Telefonunun ana ekranına ekle</small>
+      </button>
 
       <div class="sidebar-bottom">
         <div class="side-card">
-          <div class="side-card-icon">✦</div>
-          <div>
-            <strong>Her gün biraz daha iyi.</strong>
-            <p>Küçük adımlar, büyük projeler.</p>
-          </div>
+          <strong>Kayıt bu cihazda</strong>
+          <p>İlerlemen ve projelerin tarayıcıda saklanır. Başka cihaza taşımak için projeyi ZIP olarak indir.</p>
         </div>
         <button class="profile-mini" id="profileButton">
           <span class="avatar">Z</span>
-          <span class="profile-copy"><strong>Öğrenci</strong><small>Başlangıç seviyesi</small></span>
+          <span class="profile-copy"><strong>Öğrenci</strong><small id="profileLevel">Seviye 1 · Meraklı</small></span>
           <span class="more">···</span>
         </button>
       </div>
@@ -54,150 +56,267 @@
 
     <main class="main-area">
       <header class="topbar">
-        <button class="mobile-menu" id="menuButton" aria-label="Menüyü aç" aria-controls="sidebar" aria-expanded="false">☰</button>
-        <div class="breadcrumb"><span>SYNTAX</span><i>/</i><strong id="pageName">Genel Bakış</strong></div>
+        <button class="mobile-menu" id="menuButton" aria-label="Menüyü aç" aria-controls="sidebar" aria-expanded="false">Menü</button>
+        <div class="breadcrumb"><span>SYNTAX</span><i>/</i><strong id="pageName">Genel bakış</strong></div>
         <div class="top-actions">
-          <div class="streak-pill"><span>♨</span><strong id="streakCount">0</strong><small>gün seri</small></div>
-          <div class="xp-pill"><span>✦</span><strong id="xpCount">0 XP</strong></div>
-          <div class="sound-controls"><button type="button" class="sound-button" id="soundToggle" aria-pressed="false" title="Ses efektlerini aç veya kapat">♫ Ses kapalı</button><button type="button" class="sound-button music-button" id="musicToggle" aria-pressed="false" title="Fon müziğini aç veya kapat">♪ Müzik kapalı</button><label class="volume-control" title="Müzik seviyesi"><span>♪</span><input id="musicVolume" type="range" min="0" max="50" value="20" aria-label="Müzik seviyesi"></label></div>
+          <div class="streak-pill" id="streakPill" title="60 günlük seri hedefi"><strong id="streakCount">0</strong><small>gün seri</small></div>
+          <div class="xp-pill"><strong id="xpCount">0 XP</strong></div>
+          <div class="sound-controls">
+            <button type="button" class="sound-button" id="soundToggle" aria-pressed="false" title="Ses efektlerini aç veya kapat">Ses kapalı</button>
+            <button type="button" class="sound-button music-button" id="musicToggle" aria-pressed="false" title="Fon müziğini aç veya kapat">Müzik kapalı</button>
+            <label class="volume-control" title="Müzik seviyesi"><span>Seviye</span><input id="musicVolume" type="range" min="0" max="50" value="20" aria-label="Müzik seviyesi"></label>
+          </div>
         </div>
       </header>
 
       <section class="page active" id="homePage">
         <div class="welcome-row">
           <div>
-            <div class="eyebrow"><span class="live-dot"></span> ÖĞRENMEYE DEVAM ET</div>
-            <h1>Selam, <span class="gradient-text">kodlayıcı.</span></h1>
-            <p class="muted">Bugün kendin için küçük bir adım at. Gerisi zamanla gelecek.</p>
+            <h1>Merhaba. Bugün Python'da küçük bir adım.</h1>
+            <p class="muted">Sekiz kısa ders, yirmi beş soru ve tarayıcında çalışan gerçek bir kod alanı. Acele etmene gerek yok; her ders bir öncekinin üstüne kurulur.</p>
           </div>
           <div class="date-chip" id="todayDate">BUGÜN</div>
         </div>
 
         <div class="hero-card">
           <div class="hero-content">
-            <div class="hero-tag"><span class="tag-dot"></span> BAŞLANGIÇ ROTASI</div>
-            <h2>Fikirlerini<br><span>koda dönüştür.</span></h2>
-            <p>Programlamanın temellerini öğren. Her dersi tamamladığında gerçek bir beceri kazan.</p>
-            <button class="primary-button" data-go="learn">Öğrenmeye devam et <span>→</span></button>
+            <h2>İlk programın üç satır sürer.</h2>
+            <p>Ekrana yazı yazdırmak için tek bir komut yeter: <code>print()</code>. Gerisini ders ders kuracağız.</p>
+            <button class="primary-button" data-go="learn">Öğrenme yolunu aç</button>
           </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-            <div class="code-window">
-              <div class="window-top"><span></span><span></span><span></span><small>hello.py</small></div>
-              <div class="code-lines">
-                <div><b>1</b><span class="code-purple">name</span> <em>=</em> <span class="code-green">"Dünya"</span></div>
-                <div><b>2</b></div>
-                <div><b>3</b><span class="code-blue">print</span>(<span class="code-green">"Merhaba, "</span> + name)</div>
-                <div><b>4</b><span class="code-comment"># İlk programın hazır ✦</span></div>
-              </div>
-              <div class="terminal-line"><span>›</span> Merhaba, Dünya <i>✓</i></div>
+          <div class="code-window">
+            <div class="window-top"><small>hello.py</small><span>Python 3</span></div>
+            <div class="code-lines">
+              <div><b>1</b><span class="code-purple">isim</span> <em>=</em> <span class="code-green">"Dünya"</span></div>
+              <div><b>2</b><span class="code-blue">print</span>(<span class="code-green">"Merhaba, "</span> + isim)</div>
+              <div><b>3</b><span class="code-comment"># çıktı: Merhaba, Dünya</span></div>
             </div>
-            <div class="floating-badge badge-top">✦ +20 XP</div>
-            <div class="floating-badge badge-bottom"><span>✓</span> İlk adım tamamlandı</div>
           </div>
         </div>
 
         <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>TOPLAM DENEYİM</span><span class="stat-icon purple">✦</span></div><strong id="statXp">0 <small>XP</small></strong><p>Öğrenerek seviye atla</p></article>
-          <article class="stat-card"><div class="stat-top"><span>TAMAMLANAN DERS</span><span class="stat-icon green">✓</span></div><strong id="statLessons">0 <small>/ 8</small></strong><p>Her ders yeni bir beceri</p></article>
-          <article class="stat-card"><div class="stat-top"><span>GÜNLÜK SERİ</span><span class="stat-icon orange">♨</span></div><strong id="statStreak">0 <small>gün</small></strong><p>İstikrar, gelişimin anahtarı</p></article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Toplam deneyim</span></div>
+            <strong id="statXp">0 <small>XP</small></strong>
+            <p id="statXpNote">Meraklı · Çaylak seviyesine 30 XP</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Tamamlanan ders</span></div>
+            <strong id="statLessons">0 <small>/ 8</small></strong>
+            <p>Her ders yaklaşık beş dakika</p>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Günlük seri</span></div>
+            <strong id="statStreak">0 <small>gün</small></strong>
+            <p id="statStreakNote">60 günlük hedef · %0</p>
+          </article>
         </div>
 
-        <div class="section-heading"><div><span class="eyebrow">SANA ÖZEL</span><h2>Öğrenme yolun</h2></div><button class="text-button" data-go="learn">Tümünü gör <span>→</span></button></div>
+        <div class="section-heading">
+          <div><h2>Öğrenme yolun</h2><p class="muted">Python temelleri, sırayla sekiz ders.</p></div>
+          <button class="text-button" data-go="learn">Tüm dersler</button>
+        </div>
         <div class="course-card">
           <div class="course-logo python-logo">Py</div>
-          <div class="course-info"><div class="course-title"><h3>Python temelleri</h3><span class="level-badge">BAŞLANGIÇ</span></div><p>Programlamaya sıfırdan başla.</p><div class="progress-track"><span id="courseProgress"></span></div><small id="courseProgressText">0 / 8 ders tamamlandı</small></div>
-          <button class="round-arrow" data-go="learn" aria-label="Kursa git">↗</button>
+          <div class="course-info">
+            <div class="course-title"><h3>Python temelleri</h3><span class="level-badge">Başlangıç</span></div>
+            <p>Programlamaya sıfırdan başla. Değişken, metin, döngü ve koşul.</p>
+            <div class="progress-track"><span id="courseProgress"></span></div>
+            <small id="courseProgressText">0 / 8 ders tamamlandı</small>
+          </div>
+          <button class="round-arrow" data-go="learn" aria-label="Derslere git">Git</button>
         </div>
 
         <div class="bottom-grid">
           <div class="panel-card">
-            <div class="panel-heading"><div><span class="eyebrow">BUGÜNÜN HEDEFİ</span><h3>Biraz pratik yap</h3></div><span class="target-icon">◎</span></div>
-            <p class="muted">Kısa bir ders tamamlayarak günlük hedefini ilerlet.</p>
+            <div class="panel-heading"><div><h3>Bugünün hedefi</h3></div><span class="target-icon">0/1</span></div>
+            <p class="muted">Bir ders bitirdiğinde gün sayılır ve seri ilerler.</p>
             <div class="goal-row"><div class="goal-track"><span id="goalProgress"></span></div><strong id="goalText">0 / 1</strong></div>
-            <button class="secondary-button full" data-go="learn">Hedefe başla</button>
+            <button class="secondary-button full" data-go="learn">Derse git</button>
           </div>
           <div class="panel-card quote-card">
-            <span class="quote-mark">“</span>
-            <p>Harika yazılımlar, küçük ve doğru adımlarla inşa edilir.</p>
-            <small>SYNTAX NOTU #001</small>
+            <h3>Defterden bir not</h3>
+            <p>Kodu anlamadan ezberleme. Bir satırı değiştir, ne olduğunu gör. Hata mesajını okumak, çoğu zaman cevabın kendisidir.</p>
+            <small>Yazarı yok, bizim notumuz.</small>
           </div>
         </div>
       </section>
 
       <section class="page" id="learnPage">
-        <div class="page-intro"><div class="eyebrow">ADIM ADIM GELİŞ</div><h1>Öğrenme <span class="gradient-text">yolun.</span></h1><p class="muted">Konuları sırayla tamamla. Her bölüm bir sonrakine hazırlanmanı sağlar.</p></div>
-        <div class="path-banner"><div class="python-logo large">Py</div><div><span class="eyebrow">PROGRAMLAMA DİLİ</span><h2>Python temelleri</h2><p id="pathMeta">Başlangıç · 8 ders · Yaklaşık 35 dakika</p></div><span class="path-level">SEVİYE 01</span></div>
+        <div class="page-intro">
+          <h1>Öğrenme yolu</h1>
+          <p class="muted">Konuları sırayla tamamla. Bir sonraki ders, öncekinin cevabıyla açılır.</p>
+        </div>
+        <div class="path-banner">
+          <div class="python-logo large">Py</div>
+          <div><h2>Python temelleri</h2><p id="pathMeta">Başlangıç · 8 ders · Yaklaşık 35 dakika</p></div>
+          <span class="path-level">8 ders</span>
+        </div>
         <div class="lesson-path" id="lessonPath"></div>
       </section>
 
       <section class="page" id="lessonPage">
-        <div class="lesson-top"><button class="back-button" data-go="learn">← Öğrenme yoluna dön</button><span class="lesson-counter" id="lessonCounter">DERS 01 / 08</span></div>
+        <div class="lesson-top">
+          <button class="back-button" data-go="learn">Öğrenme yoluna dön</button>
+          <span class="lesson-counter" id="lessonCounter">DERS 01 / 08</span>
+        </div>
         <div class="lesson-progress"><span id="lessonProgressBar"></span></div>
         <div class="lesson-layout">
           <div class="lesson-main">
-            <div class="eyebrow" id="lessonCategory">PYTHON TEMELLERİ</div>
+            <p class="lesson-meta" id="lessonCategory">Python temelleri · 3 dakika</p>
             <h1 id="lessonTitle">Python ile tanış</h1>
             <p class="lesson-description" id="lessonDescription"></p>
             <div class="lesson-explanation" id="lessonExplanation"></div>
             <div class="question-card">
-              <div class="question-head"><span class="question-label">✦ BİLGİNİ DENE</span><span class="question-points">+20 XP</span></div>
+              <div class="question-head"><span class="question-label">Bilgini dene</span><span class="question-points">+20 XP</span></div>
               <h3 id="questionText"></h3>
-              <div class="question-code-wrap"><div class="question-code-label"><span>PYTHON 3</span><span>ÖRNEK KOD</span></div><pre id="questionCode" class="question-code"></pre></div>
+              <div class="question-code-wrap">
+                <div class="question-code-label"><span>Python 3</span><span>örnek kod</span></div>
+                <pre id="questionCode" class="question-code"></pre>
+              </div>
               <div id="questionOptions" class="answer-options"></div>
               <div id="answerFeedback" class="answer-feedback" aria-live="polite"></div>
-              <button class="primary-button full" id="checkAnswer">Cevabı kontrol et <span>→</span></button>
-              <button class="primary-button full hidden" id="nextLesson">Devam et <span>→</span></button>
+              <button class="primary-button full" id="checkAnswer">Cevabı kontrol et</button>
+              <button class="primary-button full hidden" id="nextLesson">Devam et</button>
             </div>
           </div>
-          <aside class="lesson-aside"><div class="aside-note"><span class="aside-spark">✦</span><h3>Öğrenme ipucu</h3><p>Bir kodu sadece ezberleme. Ne yaptığını anlamaya çalış ve mümkünse kendin değiştirerek dene.</p></div><div class="aside-note code-note"><span class="eyebrow">KÜÇÜK HATIRLATMA</span><p>Hata yapmak öğrenmenin bir parçasıdır. Tekrar denemekten çekinme.</p></div></aside>
+          <aside class="lesson-aside">
+            <div class="aside-note">
+              <h3>Çalışma ipucu</h3>
+              <p>Kod penceresine örneği yaz ve çalıştır. Cevabı görmeden tahmin etmek, hatırlamayı kolaylaştırır.</p>
+            </div>
+            <div class="aside-note code-note">
+              <h3>Hatırlatma</h3>
+              <p>Hata yapmak öğrenmenin parçası. Yanlış cevapta doğru şık gösterilmez; tekrar denersin.</p>
+            </div>
+          </aside>
         </div>
       </section>
 
       <section class="page" id="practicePage">
-        <div class="page-intro"><div class="eyebrow">ONLINE PYTHON IDE</div><h1>Kodlama <span class="gradient-text">alanın.</span></h1><p class="muted">Proje oluştur, dosyalarını yönet, gerçek Python kodunu çalıştır ve projenin tamamını indir.</p></div>
+        <div class="page-intro">
+          <h1>Kod alanı</h1>
+          <p class="muted">Proje oluştur, dosyalarını yönet, Python kodunu tarayıcında çalıştır ve projeni ZIP olarak indir.</p>
+        </div>
         <div class="workspace-projectbar">
-          <div class="workspace-projectinfo"><span class="workspace-python-icon">Py</span><div><small>AKTİF PROJE</small><strong id="activeProjectName">İlk Projem</strong></div></div>
-          <div class="workspace-projectactions"><select id="projectSelect" aria-label="Proje seç"></select><button id="newProject" class="ide-quiet">＋ Yeni proje</button><button id="downloadProject" class="run-button">↓ Projeyi indir</button></div>
+          <div class="workspace-projectinfo">
+            <span class="workspace-python-icon">Py</span>
+            <div><small>Aktif proje</small><strong id="activeProjectName">İlk Projem</strong></div>
+          </div>
+          <div class="workspace-projectactions">
+            <select id="projectSelect" aria-label="Proje seç"></select>
+            <button id="newProject" class="ide-quiet">Yeni proje</button>
+            <button id="downloadProject" class="run-button">Projeyi indir</button>
+          </div>
         </div>
         <div class="workspace-layout">
-          <aside class="workspace-files"><div class="workspace-pane-title"><span>PROJE DOSYALARI</span><button id="addProjectFile" title="Yeni dosya">＋</button></div><div id="projectFileList" class="project-file-list"></div><div class="workspace-file-actions"><button id="renameProjectFile">Yeniden adlandır</button><button id="deleteProjectFile">Sil</button></div><label class="import-project-label" for="importProject">ZIP projesi içe aktar</label><input id="importProject" type="file" accept=".zip,application/zip" hidden></aside>
+          <aside class="workspace-files">
+            <div class="workspace-pane-title"><span>Proje dosyaları</span><button id="addProjectFile" title="Yeni dosya">+</button></div>
+            <div id="projectFileList" class="project-file-list"></div>
+            <div class="workspace-file-actions">
+              <button id="renameProjectFile">Yeniden adlandır</button>
+              <button id="deleteProjectFile">Sil</button>
+            </div>
+            <label class="import-project-label" for="importProject">ZIP projesi içe aktar</label>
+            <input id="importProject" type="file" accept=".zip,application/zip" hidden>
+          </aside>
           <div class="workspace-main">
-            <div class="workspace-editorbar" id="workspaceEditorbar"><div class="workspace-openfile"><span class="editor-dot"></span><strong id="openFileName">main.py</strong><span id="fileSavedState">Kaydedildi</span></div><div class="ide-actions"><button class="ide-quiet" id="clearConsole">Konsolu temizle</button><button class="ide-quiet" id="resetCode">Örnek kod</button><button class="run-button" id="runCode">▶ Çalıştır</button></div></div>
-            <div class="workspace-editorpanel"><div class="workspace-editorheading"><span>⌨ KOD EDİTÖRÜ</span><span id="pythonStatus">● Python indirilmeye hazır</span></div><textarea id="codeEditor" spellcheck="false" aria-label="Python kod editörü"># SYNTAX ile ilk Python programın
+            <div class="workspace-editorbar" id="workspaceEditorbar">
+              <div class="workspace-openfile"><span class="editor-dot"></span><strong id="openFileName">main.py</strong><span id="fileSavedState">Kaydedildi</span></div>
+              <div class="ide-actions">
+                <button class="ide-quiet" id="clearConsole">Konsolu temizle</button>
+                <button class="ide-quiet" id="resetCode">Örnek kod</button>
+                <button class="run-button" id="runCode">Çalıştır</button>
+              </div>
+            </div>
+            <div class="workspace-editorpanel">
+              <div class="workspace-editorheading"><span>Kod editörü</span><span id="pythonStatus">Python indirilmeye hazır</span></div>
+              <textarea id="codeEditor" spellcheck="false" aria-label="Python kod editörü"># SYNTAX ile ilk Python programın
 isim = "Dünya"
-print("Merhaba, " + isim)</textarea></div>
-            <div class="workspace-console"><div class="workspace-consoleheading"><strong>TERMINAL / KONSOL</strong><span id="consoleState">Bekliyor</span><button id="clearConsoleBottom" type="button">Temizle</button></div><div id="codeOutput" class="console-output" role="log" aria-live="polite"><div class="console-welcome">SYNTAX Python Console<br>Çalıştır düğmesine basarak kodunu çalıştır.<br>input() kullanırsan giriş burada istenir.</div></div><div class="console-input-row"><span>›</span><input id="consoleInput" type="text" placeholder="Program girişini buraya yaz..." autocomplete="off"><button id="sendConsoleInput" type="button">Gönder</button></div></div>
+print("Merhaba, " + isim)</textarea>
+            </div>
+            <div class="workspace-console">
+              <div class="workspace-consoleheading"><strong>Terminal</strong><span id="consoleState">Bekliyor</span><button id="clearConsoleBottom" type="button">Temizle</button></div>
+              <div id="codeOutput" class="console-output" role="log" aria-live="polite"><div class="console-welcome">SYNTAX Python konsolu<br>Çalıştır düğmesine basarak kodunu çalıştır.<br>input() kullanırsan giriş burada istenir.</div></div>
+              <div class="console-input-row"><span>›</span><input id="consoleInput" type="text" placeholder="Program girişini buraya yaz..." autocomplete="off"><button id="sendConsoleInput" type="button">Gönder</button></div>
+            </div>
           </div>
         </div>
         <div class="workspace-status"><span>●</span> Python 3 · WebAssembly tabanlı CPython · Kodların tarayıcında çalışır <span class="workspace-status-spacer"></span><span id="workspaceRuntimeStatus">Çalışma ortamı henüz başlatılmadı</span></div>
-        <div class="ide-note"><span>ⓘ</span><p>İlk çalıştırmada Python çalışma ortamı internetten indirilir. Bu, tarayıcıda çalışan gerçek CPython tabanlı Pyodide'dır; masaüstü işletim sistemi erişimi veya tüm yerel paketleri sunmaz. Projelerin bu tarayıcıda saklanır; ZIP olarak indirip başka cihaza taşıyabilirsin.</p></div>
+        <div class="ide-note"><p>İlk çalıştırmada Python çalışma ortamı internetten indirilir. Bu, tarayıcıda çalışan gerçek CPython tabanlı Pyodide'dır; masaüstü işletim sistemi erişimi veya tüm yerel paketleri sunmaz. Projelerin bu tarayıcıda saklanır; ZIP olarak indirip başka cihaza taşıyabilirsin.</p></div>
       </section>
+
       <section class="page" id="studyPage">
-<div class="page-intro"><div class="eyebrow">SINIRSIZ TEKRAR</div><h1>Serbest <span class="gradient-text">çalışma.</span></h1><p class="muted">Enerji sınırı yok. İstediğin kadar konu tekrarla, kendini test et ve öğrendiklerini pekiştir.</p></div>
-<div class="study-banner"><div><span class="eyebrow">KENDİ TEMPO'NDA</span><h2>Bugün ne kadar çalışmak istersen o kadar.</h2><p>Burada bekleme süresi veya enerji sistemi yok. Yanlış cevap verirsen tekrar deneyebilirsin.</p></div><span class="study-infinity">∞</span></div>
-<div class="section-heading"><div><span class="eyebrow">ÇALIŞMA MODLARI</span><h2>Bir çalışma seç</h2></div></div>
-<div class="study-mode-grid"><button class="study-mode-card" id="studyReview"><span>↻</span><strong>Konu tekrarı</strong><small>Python konularını yeniden oku.</small></button><button class="study-mode-card" id="studyQuiz"><span>✦</span><strong>Karışık test</strong><small>Sorularla kendini dene.</small></button><button class="study-mode-card" data-go="practice"><span>⌨</span><strong>Kod yaz</strong><small>Gerçek Python editörünü aç.</small></button></div>
-<div class="study-panel" id="studyPanel"><div class="eyebrow">BAŞLAMAK İÇİN</div><h3>Çalışma modu seç</h3><p class="muted">Tamamlamak için enerji harcamazsın.</p></div></section>
-<section class="page" id="schoolPage">
-<div class="page-intro"><div class="eyebrow">OKUL NOTLARIM</div><h1>Bilişim ve <span class="gradient-text">programlama notlarım.</span></h1><p class="muted">Öğretmenlerinin verdiği Bilişim ve Programlama notları burada. Yalnızca kodlama derslerine ait konu anlatımlarını, örnekleri ve testleri bulabilirsin.</p><div class="page-actions"><button class="run-button" type="button" data-page="practice">⌨ Python editörünü aç</button></div></div>
-<div class="school-layout"><div class="school-course-list" id="schoolCourseList"></div><article class="school-detail" id="schoolDetail"><div class="eyebrow">DERSİNİ SEÇ</div><h2>Notlarını aç</h2><p class="muted">Bir ders seçerek konu anlatımlarına ve kaynaklı testlere ulaş.</p></article></div></section><section class="page" id="achievementsPage">
-        <div class="page-intro"><div class="eyebrow">İLERLEMENİ GÖR</div><h1>Başarıların<span class="gradient-text">.</span></h1><p class="muted">Attığın her adım burada yerini alır.</p></div>
-        <div class="achievement-summary"><div class="achievement-big">✧</div><div><span class="eyebrow">TOPLAM DENEYİM</span><h2 id="achievementXp">0 XP</h2><p class="muted">Öğrenmeye devam ettikçe yeni başarılar açılır.</p></div></div>
-        <div class="section-heading"><div><span class="eyebrow">KOLEKSİYON</span><h2>Rozetler</h2></div></div>
+        <div class="page-intro">
+          <h1>Serbest çalışma</h1>
+          <p class="muted">Enerji sınırı yok. İstediğin konuyu istediğin kadar tekrar et, kendini test et.</p>
+        </div>
+        <div class="study-banner">
+          <div>
+            <h2>Bugün ne kadar çalışmak istersen o kadar.</h2>
+            <p>Bekleme süresi yok, günlük soru sınırı yok. Yanlış cevapta tekrar denersin.</p>
+          </div>
+          <span class="study-mark" aria-hidden="true">∞</span>
+        </div>
+        <div class="section-heading"><div><h2>Çalışma modu</h2><p class="muted">Üç yol var; hangisi işine yarıyorsa onu seç.</p></div></div>
+        <div class="study-mode-grid">
+          <button class="study-mode-card" id="studyReview"><strong>Konu tekrarı</strong><small>Python konularını yeniden oku.</small></button>
+          <button class="study-mode-card" id="studyQuiz"><strong>Karışık test</strong><small>Sorularla kendini dene.</small></button>
+          <button class="study-mode-card" data-go="practice"><strong>Kod yaz</strong><small>Gerçek Python editörünü aç.</small></button>
+        </div>
+        <div class="study-panel" id="studyPanel"><h3>Bir mod seç</h3><p class="muted">Çalışmak için enerji harcamazsın.</p></div>
+      </section>
+
+      <section class="page" id="schoolPage">
+        <div class="page-intro">
+          <h1>Okul derslerim</h1>
+          <p class="muted">Bilişim ve Programlama dersindeki konu anlatımları, örnekler ve testler burada. Her konunun sonunda kaynağı yazılı.</p>
+          <div class="page-actions"><button class="run-button" type="button" data-page="practice">Python editörünü aç</button></div>
+        </div>
+        <div class="school-layout">
+          <div class="school-course-list" id="schoolCourseList"></div>
+          <article class="school-detail" id="schoolDetail">
+            <h2>Notlarını aç</h2>
+            <p class="muted">Soldaki listeden bir ders seç. Konular sırayla açılır, sonunda kısa bir test bulunur.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="achievementsPage">
+        <div class="page-intro">
+          <h1>Başarılar</h1>
+          <p class="muted">Tamamladığın dersler, kazandığın deneyim ve seri burada birikir. Sayılar yalnızca bu tarayıcıda tutulur.</p>
+        </div>
+        <div class="achievement-summary">
+          <div>
+            <span class="label">Toplam deneyim</span>
+            <h2 id="achievementXp">0 XP</h2>
+            <p class="muted">Her ders 20 XP, her okul sorusu 5 XP verir. Bir sorudan puan yalnızca bir kez kazanılır.</p>
+          </div>
+        </div>
+        <div class="section-heading"><div><h2>Seviyeler</h2><p class="muted">Yedi seviye var. Sıradakinin eşiği kartın üstünde yazar.</p></div></div>
+        <div class="level-grid" id="levelGrid"></div>
+        <div class="section-heading"><div><h2>60 günlük seri</h2><p class="muted">Her gün bir ders bitir, seri ilerlesin. Bir gün boş bırakırsan baştan başlar.</p></div></div>
+        <div class="streak-panel">
+          <div class="streak-panel-top"><p id="streakGoalText">Şu an 0 gün · Sıradaki hedef 1 gün</p><strong id="streakGoalPercent">%0</strong></div>
+          <div class="goal-track"><span id="streakGoalBar"></span></div>
+          <div class="streak-grid" id="streakGrid"></div>
+        </div>
+        <div class="section-heading"><div><h2>Rozetler</h2><p class="muted">On iki rozet. Kilitli olanların altında koşulu yazar.</p></div></div>
         <div class="badge-grid" id="badgeGrid"></div>
       </section>
 
-      <footer class="footer"><span>© 2026 SYNTAX</span><span>Merak et. Öğren. Üret. <b>✦</b></span></footer>
+      <footer class="footer"><span>© 2026 SYNTAX</span><span>Python · 8 ders · 60 günlük seri</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="school-data.js?v=3"></script>
+  <script src="school-data.js?v=4"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
-  <script src="app.js?v=11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="app.js?v=14"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="workspace.js?v=5"></script>
+  <script src="workspace.js?v=7"></script>
 </body>
 </html>
