@@ -9,6 +9,8 @@ const read = (path) => {
 
 const html = read("index.html");
 const app = read("app.js");
+const moduller = ["lessons.js", "audio.js", "progress.js", "school.js"].map(read);
+const tumJs = [app, ...moduller].join("\n");
 const workspace = read("workspace.js");
 assert.ok(app.includes("match(/^lesson-(\\d+)$/)"), "Ders URL rotası sayısal indeksle eşleşmiyor");
 const schoolData = read("school-data.js");
@@ -18,6 +20,10 @@ const manifest = JSON.parse(read("manifest.json"));
 
 for (const [name, source] of Object.entries({
   "app.js": app,
+  "lessons.js": moduller[0],
+  "audio.js": moduller[1],
+  "progress.js": moduller[2],
+  "school.js": moduller[3],
   "workspace.js": workspace,
   "school-data.js": schoolData,
   "sw.js": serviceWorker
@@ -39,7 +45,7 @@ const dynamicIds = new Set([
   "studyFeedback", "studyRestart", "studyChange", "reviewPrev", "reviewNext"
 ]);
 const jsIds = [
-  ...[...app.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((match) => match[1]),
+  ...[...tumJs.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map((match) => match[1]),
   ...[...workspace.matchAll(/\$\(["']([^"']+)["']\)/g)].map((match) => match[1])
 ];
 for (const id of new Set(jsIds)) {
@@ -56,7 +62,7 @@ for (const target of [
 
 const buttonIds = [...html.matchAll(/<button\b[^>]*\bid=["']([^"']+)["'][^>]*>/g)].map((match) => match[1]);
 for (const id of buttonIds) {
-  assert.ok((app + workspace).includes(id), "Butonun JavaScript bağlantısı bulunamadı: " + id);
+  assert.ok((tumJs + workspace).includes(id), "Butonun JavaScript bağlantısı bulunamadı: " + id);
 }
 
 for (const source of [...html.matchAll(/(?:src|href)=["']([^"']+)["']/g)].map((match) => match[1])) {
@@ -77,14 +83,19 @@ const schoolWindow = {};
 runInNewContext(schoolData, { window: schoolWindow });
 const courses = schoolWindow.SYNTAX_SCHOOL;
 
-const lessonSource = app.slice(0, app.indexOf("\n\nfunction varsayilanDurumOlustur()"));
-const lessons = new Function(lessonSource + "\nreturn dersler;")();
+const lessons = new Function(read("lessons.js") + "\nreturn dersler;")();
 assert.ok(Array.isArray(lessons) && lessons.length > 0, "Python dersleri bulunamadı");
 for (const [index, lesson] of lessons.entries()) {
-  assert.ok(Array.isArray(lesson.secenekler) && lesson.secenekler.length > 1,
-    "Python dersi " + (index + 1) + ": seçenekler eksik");
-  assert.ok(Number.isInteger(lesson.dogru) && lesson.dogru >= 0 && lesson.dogru < lesson.secenekler.length,
-    "Python dersi " + (index + 1) + ": doğru cevap indeksi hatalı");
+  assert.ok(Array.isArray(lesson.sorular) && lesson.sorular.length >= 6,
+    "Python dersi " + (index + 1) + ": soru havuzu en az 6 soru içermeli");
+  for (const [soruIndex, soru] of lesson.sorular.entries()) {
+    const yer = "Python dersi " + (index + 1) + ", soru " + (soruIndex + 1) + ": ";
+    assert.ok(Array.isArray(soru.secenekler) && soru.secenekler.length > 1, yer + "seçenekler eksik");
+    assert.ok(new Set(soru.secenekler).size === soru.secenekler.length, yer + "tekrarlayan seçenek var");
+    assert.ok(Number.isInteger(soru.dogru) && soru.dogru >= 0 && soru.dogru < soru.secenekler.length, yer + "doğru cevap indeksi hatalı");
+    assert.ok(["bilgi", "cikti", "bosluk", "hata"].includes(soru.tur), yer + "soru türü hatalı");
+    assert.ok(soru.aciklama && soru.soru, yer + "soru veya açıklama eksik");
+  }
 }
 
 assert.ok(Array.isArray(courses) && courses.length > 0, "Okul dersleri bulunamadı");

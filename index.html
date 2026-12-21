@@ -129,9 +129,10 @@
 
         <div class="bottom-grid">
           <div class="panel-card">
-            <div class="panel-heading"><div><h3>Bugünün hedefi</h3></div><span class="target-icon">0/1</span></div>
-            <p class="muted">Bir ders bitirdiğinde gün sayılır ve seri ilerler.</p>
-            <div class="goal-row"><div class="goal-track"><span id="goalProgress"></span></div><strong id="goalText">0 / 1</strong></div>
+            <div class="panel-heading"><div><h3>Bugünün hedefi</h3></div><span class="target-icon" id="goalIcon">0/5</span></div>
+            <p class="muted" id="goalHint">Bugün 5 soruyu doğru cevapla. Her doğru cevap seriyi korur.</p>
+            <div class="goal-row"><div class="goal-track"><span id="goalProgress"></span></div><strong id="goalText">0 / 5</strong></div>
+            <div class="day-strip" id="weekStrip" aria-label="Son 7 gün"></div>
             <button class="secondary-button full" data-go="learn">Derse git</button>
           </div>
           <div class="panel-card quote-card">
@@ -168,7 +169,7 @@
             <p class="lesson-description" id="lessonDescription"></p>
             <div class="lesson-explanation" id="lessonExplanation"></div>
             <div class="question-card">
-              <div class="question-head"><span class="question-label">Bilgini dene</span><span class="question-points">+20 XP</span></div>
+              <div class="question-head"><span class="question-label" id="questionLabel">Bilgini dene</span><span class="question-points" id="questionPoints">+5 XP</span></div>
               <h3 id="questionText"></h3>
               <div class="question-code-wrap">
                 <div class="question-code-label"><span>Python 3</span><span>örnek kod</span></div>
@@ -291,18 +292,19 @@ print("Merhaba, " + isim)</textarea>
           <div>
             <span class="label">Toplam deneyim</span>
             <h2 id="achievementXp">0 XP</h2>
-            <p class="muted">Her ders 20 XP, her okul sorusu 5 XP verir. Bir sorudan puan yalnızca bir kez kazanılır.</p>
+            <p class="muted">Her yeni soru 5 XP, her ders bitişi 10 XP bonus verir. Bir sorudan puan yalnızca bir kez kazanılır; tekrar çözmek seriyi ve günlük hedefi yine ilerletir.</p>
           </div>
         </div>
-        <div class="section-heading"><div><h2>Seviyeler</h2><p class="muted">Yedi seviye var. Sıradakinin eşiği kartın üstünde yazar.</p></div></div>
+        <div class="section-heading"><div><h2>Seviyeler</h2><p class="muted" id="levelNote">On seviye var.</p></div></div>
         <div class="level-grid" id="levelGrid"></div>
-        <div class="section-heading"><div><h2>60 günlük seri</h2><p class="muted">Her gün bir ders bitir, seri ilerlesin. Bir gün boş bırakırsan baştan başlar.</p></div></div>
+        <div class="section-heading"><div><h2>60 günlük seri</h2><p class="muted">Her gün en az bir soruyu doğru cevapla ya da bir program çalıştır, seri ilerlesin. Bir gün boş bırakırsan baştan başlar.</p></div></div>
         <div class="streak-panel">
           <div class="streak-panel-top"><p id="streakGoalText">Şu an 0 gün · Sıradaki hedef 1 gün</p><strong id="streakGoalPercent">%0</strong></div>
           <div class="goal-track"><span id="streakGoalBar"></span></div>
+          <div class="day-strip calendar" id="streakCalendar" aria-label="Son 14 gün"></div>
           <div class="streak-grid" id="streakGrid"></div>
         </div>
-        <div class="section-heading"><div><h2>Rozetler</h2><p class="muted">On iki rozet. Kilitli olanların altında koşulu yazar.</p></div></div>
+        <div class="section-heading"><div><h2>Rozetler</h2><p class="muted" id="badgeNote"></p></div></div>
         <div class="badge-grid" id="badgeGrid"></div>
       </section>
 
@@ -310,13 +312,17 @@ print("Merhaba, " + isim)</textarea>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="school-data.js?v=4"></script>
+  <script src="school-data.js?v=5"></script>
+  <script src="lessons.js?v=1"></script>
+  <script src="audio.js?v=1"></script>
+  <script src="progress.js?v=1"></script>
+  <script src="school.js?v=1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <script src="workspace.js?v=7"></script>
+  <script src="workspace.js?v=8"></script>
 </body>
 </html>

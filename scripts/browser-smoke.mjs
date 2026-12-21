@@ -69,10 +69,18 @@ try {
   assert.equal(await page.locator("#lessonTitle").textContent(), "Python ile tanış");
   assert.equal(new URL(page.url()).hash, "#lesson-0");
 
-  await page.locator("#questionOptions .answer-option").nth(1).click();
-  await page.locator("#checkAnswer").click();
-  await page.waitForFunction(() => document.querySelector("#answerFeedback")?.textContent.includes("Harika!"));
-  assert.ok((await page.locator("#xpCount").textContent()).includes("20"), "Ders XP ödülü verilmedi");
+  // Sorular her açılışta rastgele seçilir; doğru seçenek sayfadaki duruma göre okunur.
+  for (let soruNo = 0; soruNo < 4; soruNo++) {
+    const dogru = await page.evaluate(() => aktifSoru.dogru);
+    await page.locator("#questionOptions .answer-option").nth(dogru).click();
+    await page.locator("#checkAnswer").click();
+    await page.waitForFunction(() => document.querySelector("#answerFeedback")?.textContent.includes("Harika!"));
+    if (soruNo < 3) {
+      await page.locator("#nextLesson").click();
+      await page.waitForFunction((n) => document.querySelector("#questionPoints")?.textContent.startsWith("Soru " + n), soruNo + 2);
+    }
+  }
+  assert.ok((await page.locator("#xpCount").textContent()).includes("30"), "Soru ve ders XP ödülü verilmedi");
 
   await page.locator("#nextLesson").click();
   await page.waitForFunction(() => location.hash === "#lesson-1");

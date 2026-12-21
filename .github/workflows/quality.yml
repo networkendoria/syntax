@@ -24,6 +24,10 @@ jobs:
       - name: JavaScript söz dizimini kontrol et
         run: |
           node --check app.js
+          node --check lessons.js
+          node --check audio.js
+          node --check progress.js
+          node --check school.js
           node --check workspace.js
           node --check school-data.js
           node --check sw.js

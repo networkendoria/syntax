@@ -47,7 +47,11 @@ Serve this folder over HTTP (for example, with any static web server) or publish
 
 - `index.html` — application layout
 - `styles.css` — responsive UI
-- `app.js` — learning path, progress, sound and school sections
+- `app.js` — page navigation, lesson flow and screen rendering
+- `lessons.js` — Python lessons with a question bank (8 questions per lesson, 4 drawn at random each visit)
+- `progress.js` — XP, levels, daily streak, daily goal (5 correct answers) and badges
+- `school.js` — school lessons page and study mode (10-question rounds)
+- `audio.js` — sound effects and background music
 - `workspace.js` — Python IDE, project/file management, Web Worker runtime and ZIP import/export
 - `school-data.js` — school lesson data
 - `manifest.json` — installable web app metadata

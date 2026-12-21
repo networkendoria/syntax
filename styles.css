@@ -984,3 +984,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Günlük seri kutuları: ana sayfa (7 gün) ve başarılar (14 gün) */
+.day-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 14px 0 4px; }
+.day-strip.calendar { margin: 16px 0 6px; }
+.day-dot { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0; border-radius: 10px; background: var(--surface-2); border: 1.5px solid transparent; color: var(--ink-2); }
+.day-dot small { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.day-dot b { font-family: var(--head); font-size: 14px; }
+.day-dot.active { background: var(--yellow); color: var(--navy); }
+.day-dot.today { border-color: var(--navy); }
+
+/* Rozet ilerleme çubuğu */
+.badge-bar { display: block; height: 5px; margin-top: 7px; border-radius: 3px; background: rgba(17, 23, 34, .12); overflow: hidden; }
+.badge-bar b { display: block; height: 100%; background: var(--blue); border-radius: 3px; }
+
+.quiz-feedback.good { color: var(--green); }
+.quiz-feedback.bad { color: var(--red); }

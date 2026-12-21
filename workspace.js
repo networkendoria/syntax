@@ -204,6 +204,7 @@
             $("consoleState").textContent=d.code===0?"Tamamlandı":"Hata";
             $("consoleInput").placeholder="Program girişini buraya yaz...";
             consoleWrite("Process finished with exit code "+d.code,d.code===0?"success":"error");
+            if(d.code===0)window.dispatchEvent(new CustomEvent("syntax:calistirildi"));
           }else if(d.type==="install-done"){
             consoleWrite("Paket kuruldu: "+d.package,"success");
             $("consoleState").textContent="Hazır";

@@ -1,5 +1,5 @@
-const CACHE_NAME = "syntax-shell-v9";
-const APP_SHELL = ["./","./index.html","./styles.css?v=16","./app.js?v=14","./workspace.js?v=7","./pyodide-worker.js","./school-data.js?v=4","./manifest.json","./assets/syntax-icon.svg"];
+const CACHE_NAME = "syntax-shell-v10";
+const APP_SHELL = ["./","./index.html","./styles.css?v=16","./app.js?v=15","./workspace.js?v=8","./pyodide-worker.js","./school-data.js?v=5","./lessons.js?v=1","./audio.js?v=1","./progress.js?v=1","./school.js?v=1","./manifest.json","./assets/syntax-icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
